@@ -201,6 +201,14 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
                     </svg>
                     <span>Print PDF</span>
+            <!-- Action Toolbar (Dirapikan: Print PDF & Salin WA dipindah ke Daftar Transaksi) -->
+            <div class="no-print flex flex-wrap items-center gap-2">
+                <!-- Proses / Simpan Transaksi -->
+                <button type="button" id="btn-process-tx" onclick="processTransaction()" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-amber-500 hover:bg-amber-400 text-coal-950 shadow-lg shadow-amber-500/20 transition flex items-center gap-1.5" title="Proses dan simpan transaksi ke daftar riwayat">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span id="btn-process-tx-label">Proses Transaksi</span>
                 </button>
 
                 <!-- Refresh / Hitung Ulang -->
@@ -216,7 +224,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
                     </svg>
-                    <span class="hidden md:inline">Simulasi</span>
+                    <span class="hidden sm:inline">Simulasi</span>
                 </button>
 
                 <!-- Reset -->
@@ -225,14 +233,6 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                     </svg>
                     <span class="hidden sm:inline">Reset</span>
-                </button>
-
-                <!-- Salin WA -->
-                <button type="button" onclick="copyToWhatsApp()" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 transition flex items-center gap-1.5">
-                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
-                    </svg>
-                    <span>Salin WA</span>
                 </button>
             </div>
         </div>
@@ -396,21 +396,29 @@
                     </div>
 
                     <div class="space-y-3.5">
-                        <!-- Cost Item 1: Freight Tongkang -->
-                        <div class="bg-coal-950/70 border border-slate-800/90 rounded-xl p-3.5">
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <!-- Cost Item 1: Freight Tongkang (Dual Sync: Per Ton & Per Trip) -->
+                        <div class="bg-coal-950/70 border border-sky-500/30 rounded-xl p-3.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                                 <label class="text-xs font-semibold text-slate-200">1. Freight / Sewa Tongkang (Tug & Barge)</label>
-                                <div class="flex items-center gap-2">
-                                    <span id="eq-freight" class="text-[11px] font-mono text-slate-400">Total: Rp 1.162.500.000</span>
-                                    <select id="unit-freight" onchange="calculateAll()" class="bg-coal-800 text-xs text-amber-300 font-medium rounded-lg px-2 py-1 border border-slate-700 outline-none">
-                                        <option value="mt" selected>Rp / MT</option>
-                                        <option value="total">Lump Sum</option>
-                                    </select>
-                                </div>
+                                <span id="badge-lock-freight" class="px-2 py-0.5 text-[10px] font-semibold rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">Basis: Per Ton</span>
                             </div>
-                            <div class="relative">
-                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">Rp</span>
-                                <input type="text" inputmode="numeric" id="cost-freight" value="155.000" data-raw="155000" class="num-input w-full bg-coal-900 border border-slate-700 focus:border-sky-500 rounded-lg pl-9 pr-4 py-2 text-sm font-mono font-semibold text-white outline-none">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="cost-freight-mt" class="block text-[11px] font-medium text-slate-400 mb-1">Biaya Per Ton (Rp / MT)</label>
+                                    <div class="relative">
+                                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">Rp</span>
+                                        <input type="text" inputmode="numeric" id="cost-freight-mt" value="155.000" data-raw="155000" oninput="handleFreightMtChange(this)" class="w-full bg-coal-900 border border-slate-700 focus:border-sky-500 rounded-lg pl-9 pr-12 py-2 text-sm font-mono font-semibold text-white outline-none">
+                                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">/ MT</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="cost-freight-trip" class="block text-[11px] font-medium text-slate-400 mb-1">Biaya Per Trip (Total 1 Tongkang)</label>
+                                    <div class="relative">
+                                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-sky-400">Rp</span>
+                                        <input type="text" inputmode="numeric" id="cost-freight-trip" value="1.162.500.000" data-raw="1162500000" oninput="handleFreightTripChange(this)" class="w-full bg-coal-900 border border-slate-700 focus:border-sky-500 rounded-lg pl-9 pr-14 py-2 text-sm font-mono font-semibold text-sky-300 outline-none">
+                                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">/ Trip</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -804,10 +812,25 @@
                     </div>
                 </div>
                 <span id="saved-tx-count" class="px-3 py-1 text-xs font-bold rounded-full bg-slate-800 text-slate-300 border border-slate-700">0 Transaksi</span>
+        <!-- SECTION BAWAH: DAFTAR PROSES TRANSAKSI TERSIMPAN (MOBILE-FRIENDLY TANPA GESER KANAN) -->
+        <section id="saved-transactions-section" class="no-print mt-8 bg-coal-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center font-bold shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                        </svg>
+                    </span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-white">Transaksi yang Telah Diproses</h3>
+                        <p class="text-xs text-slate-400">Pilih transaksi untuk <span class="text-sky-300 font-semibold">Print PDF</span>, <span class="text-emerald-300 font-semibold">Salin WA</span>, <span class="text-amber-300 font-semibold">Edit</span>, atau hapus.</p>
+                    </div>
+                </div>
+                <span id="saved-tx-count" class="px-3 py-1 text-xs font-bold rounded-full bg-slate-800 text-slate-300 border border-slate-700">0 Transaksi</span>
             </div>
 
             <!-- Empty State -->
-            <div id="saved-tx-empty" class="py-8 text-center border border-dashed border-slate-800 rounded-xl bg-coal-950/40">
+            <div id="saved-tx-empty" class="py-8 px-4 text-center border border-dashed border-slate-800 rounded-xl bg-coal-950/40">
                 <p class="text-sm font-medium text-slate-300 mb-1">Belum ada transaksi yang diproses</p>
                 <p class="text-xs text-slate-500 mb-3">Klik tombol <strong class="text-amber-400">"Proses Transaksi"</strong> di bagian atas untuk menyimpan hitungan shipment saat ini.</p>
                 <button type="button" onclick="processTransaction()" class="px-4 py-2 text-xs font-bold rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition">
@@ -815,33 +838,18 @@
                 </button>
             </div>
 
-            <!-- Table List Transaksi -->
-            <div id="saved-tx-table-wrapper" class="hidden overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="border-b border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                            <th class="py-3 px-3">Kode / Waktu</th>
-                            <th class="py-3 px-3">Sumber IUP & GAR</th>
-                            <th class="py-3 px-3 text-right">Tonase</th>
-                            <th class="py-3 px-3 text-right">FOB &rarr; CIF</th>
-                            <th class="py-3 px-3 text-right">Share Funder</th>
-                            <th class="py-3 px-3 text-right">Share Partner</th>
-                            <th class="py-3 px-3 text-right">Profit Trader</th>
-                            <th class="py-3 px-3 text-center">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="saved-tx-tbody" class="divide-y divide-slate-800/70 text-xs">
-                        <!-- Diisi dinamis oleh JS -->
-                    </tbody>
-                </table>
+            <!-- Responsive Card List (Tanpa Horizontal Scroll di HP, Hanya Menampilkan Nama Transaksi / IUP & Tombol Aksi) -->
+            <div id="saved-tx-list" class="hidden space-y-3">
+                <!-- Diisi dinamis oleh JS -->
             </div>
         </section>
     </main>
 
     <script>
-        // State Management: menyimpan basis penguncian terakhir untuk masing-masing pihak ('pct' atau 'rp')
+        // State Management: menyimpan basis penguncian terakhir untuk masing-masing komponen ('pct'/'rp' atau 'mt'/'trip')
         let funderBasis = 'pct';
         let mediatorBasis = 'pct';
+        let freightBasis = 'mt';
 
         // State Transaksi Tersimpan & Mode Edit
         const STORAGE_KEY = 'coaltrade_saved_transactions_v1';
@@ -909,12 +917,14 @@
             const priceFOB = parseFormattedNumber(document.getElementById('price-fob').value);
             const priceCIF = parseFormattedNumber(document.getElementById('price-cif').value);
 
-            const freightMT = getCostPerMT(
-                parseFormattedNumber(document.getElementById('cost-freight').value),
-                document.getElementById('unit-freight').value,
-                cargoMT,
-                priceCIF
-            );
+            let freightMT = 0;
+            if (freightBasis === 'mt') {
+                freightMT = parseFormattedNumber(document.getElementById('cost-freight-mt').value);
+            } else {
+                const freightTrip = parseFormattedNumber(document.getElementById('cost-freight-trip').value);
+                freightMT = cargoMT > 0 ? (freightTrip / cargoMT) : 0;
+            }
+
             const unitIns = document.getElementById('unit-insurance').value;
             const rawIns = unitIns === 'pct'
                 ? parseDecimalNumber(document.getElementById('cost-insurance').value)
@@ -947,6 +957,11 @@
         function updateLockBadges() {
             const badgeFunder = document.getElementById('badge-lock-funder');
             const badgeMed = document.getElementById('badge-lock-mediator');
+            const badgeFreight = document.getElementById('badge-lock-freight');
+
+            if (badgeFreight) {
+                badgeFreight.textContent = freightBasis === 'mt' ? 'Basis: Per Ton' : 'Basis: Per Trip';
+            }
 
             if (funderBasis === 'pct') {
                 badgeFunder.textContent = 'Basis: %';
@@ -963,6 +978,45 @@
                 badgeMed.textContent = 'Basis: Rp/MT';
                 badgeMed.className = 'px-2 py-0.5 text-[10px] font-semibold rounded bg-sky-500/20 text-sky-300 border border-sky-500/40';
             }
+        }
+
+        // SINKRONISASI 2 ARAH: BIAYA TONGKANG (PER TON & PER TRIP)
+        function handleFreightMtChange(el) {
+            freightBasis = 'mt';
+            updateLockBadges();
+
+            const mtVal = parseFormattedNumber(el.value);
+            el.dataset.raw = mtVal;
+            if (el.value !== '' && el.value !== '-') {
+                el.value = formatNumberID(mtVal);
+            }
+
+            const cargoMT = parseFormattedNumber(document.getElementById('cargo-mt').value);
+            const tripVal = Math.round(mtVal * cargoMT);
+            const tripEl = document.getElementById('cost-freight-trip');
+            tripEl.value = formatNumberID(tripVal);
+            tripEl.dataset.raw = tripVal;
+
+            calculateAll();
+        }
+
+        function handleFreightTripChange(el) {
+            freightBasis = 'trip';
+            updateLockBadges();
+
+            const tripVal = parseFormattedNumber(el.value);
+            el.dataset.raw = tripVal;
+            if (el.value !== '' && el.value !== '-') {
+                el.value = formatNumberID(tripVal);
+            }
+
+            const cargoMT = parseFormattedNumber(document.getElementById('cargo-mt').value);
+            const mtVal = cargoMT > 0 ? Math.round(tripVal / cargoMT) : 0;
+            const mtEl = document.getElementById('cost-freight-mt');
+            mtEl.value = formatNumberID(mtVal);
+            mtEl.dataset.raw = mtVal;
+
+            calculateAll();
         }
 
         // SINKRONISASI 2 ARAH: FUNDER
@@ -1121,23 +1175,23 @@
 
             const cargoMT = parseFormattedNumber(document.getElementById('cargo-mt').value);
             const priceFOB = parseFormattedNumber(document.getElementById('price-fob').value);
-            const priceCIF = parseFormattedNumber(document.getElementById('price-cif').value);
+            // 2. Hitung Komponen Biaya Logistik & Operasional (Sinkronisasi Freight Per Ton & Per Trip)
+            let freightMT = 0;
+            let freightTrip = 0;
+            const freightMtEl = document.getElementById('cost-freight-mt');
+            const freightTripEl = document.getElementById('cost-freight-trip');
 
-            const totalFOB = priceFOB * cargoMT;
-            const totalCIF = priceCIF * cargoMT;
-            const grossSpreadMT = priceCIF - priceFOB;
-
-            document.getElementById('sub-total-fob').textContent = `Total Beli FOB: ${formatRupiah(totalFOB)}`;
-            document.getElementById('sub-total-cif').textContent = `Total Kontrak CIF: ${formatRupiah(totalCIF)}`;
-            document.getElementById('gross-spread-display').textContent = `${formatRupiah(grossSpreadMT)} / MT`;
-
-            // 2. Hitung Komponen Biaya Logistik & Operasional
-            const rawFreight = parseFormattedNumber(document.getElementById('cost-freight').value);
-            const unitFreight = document.getElementById('unit-freight').value;
-            const freightMT = getCostPerMT(rawFreight, unitFreight, cargoMT, priceCIF);
-            document.getElementById('eq-freight').textContent = unitFreight === 'mt' 
-                ? `Total: ${formatRupiah(freightMT * cargoMT)}` 
-                : `= ${formatRupiah(freightMT)} / MT`;
+            if (freightBasis === 'mt') {
+                freightMT = parseFormattedNumber(freightMtEl.value);
+                freightTrip = Math.round(freightMT * cargoMT);
+                freightTripEl.value = formatNumberID(freightTrip);
+                freightTripEl.dataset.raw = freightTrip;
+            } else {
+                freightTrip = parseFormattedNumber(freightTripEl.value);
+                freightMT = cargoMT > 0 ? (freightTrip / cargoMT) : 0;
+                freightMtEl.value = formatNumberID(Math.round(freightMT));
+                freightMtEl.dataset.raw = Math.round(freightMT);
+            }
 
             const unitIns = document.getElementById('unit-insurance').value;
             const rawIns = unitIns === 'pct' 
@@ -1373,8 +1427,9 @@
             document.getElementById('price-fob').value = formatNumberID(680000);
             document.getElementById('price-cif').value = formatNumberID(935000);
 
-            document.getElementById('unit-freight').value = 'mt';
-            document.getElementById('cost-freight').value = formatNumberID(155000);
+            const fMtEl = document.getElementById('cost-freight-mt');
+            fMtEl.value = formatNumberID(155000);
+            handleFreightMtChange(fMtEl);
 
             document.getElementById('unit-insurance').value = 'pct';
             handleInsuranceUnitChange();
@@ -1404,7 +1459,10 @@
             document.getElementById('cargo-mt').value = '0';
             document.getElementById('price-fob').value = '0';
             document.getElementById('price-cif').value = '0';
-            document.getElementById('cost-freight').value = '0';
+            freightBasis = 'mt';
+            updateLockBadges();
+            document.getElementById('cost-freight-mt').value = '0';
+            document.getElementById('cost-freight-trip').value = '0';
             document.getElementById('cost-insurance').value = '0';
             document.getElementById('cost-surveyor').value = '0';
             document.getElementById('cost-ops').value = '0';
@@ -1421,23 +1479,89 @@
             showToast('Kalkulasi & tampilan berhasil di-refresh!');
         }
 
-        // Fitur Print / Cetak PDF
-        function printPDF() {
+        // Helper memuat data transaksi ke form tanpa notifikasi
+        function applyTransactionToForm(tx) {
+            document.getElementById('mine-source').value = tx.mineSource;
+            document.getElementById('coal-gar').value = tx.coalGar;
+            setCargoPreset(tx.cargoMT);
+
+            document.getElementById('price-fob').value = formatNumberID(tx.priceFOB);
+            document.getElementById('price-cif').value = formatNumberID(tx.priceCIF);
+
+            // Kompatibilitas mundur dengan format lama (costFreight + unitFreight) maupun format baru
+            if (tx.freightBasis === 'trip' || tx.unitFreight === 'total') {
+                const tripVal = tx.costFreightTrip !== undefined ? tx.costFreightTrip : tx.costFreight;
+                const fTripEl = document.getElementById('cost-freight-trip');
+                fTripEl.value = formatNumberID(tripVal);
+                handleFreightTripChange(fTripEl);
+            } else {
+                const mtVal = tx.costFreightMt !== undefined ? tx.costFreightMt : (tx.costFreight || 0);
+                const fMtEl = document.getElementById('cost-freight-mt');
+                fMtEl.value = formatNumberID(mtVal);
+                handleFreightMtChange(fMtEl);
+            }
+
+            document.getElementById('unit-insurance').value = tx.unitInsurance;
+            handleInsuranceUnitChange();
+            document.getElementById('cost-insurance').value = tx.unitInsurance === 'pct'
+                ? tx.costInsurance
+                : formatNumberID(tx.costInsurance);
+
+            document.getElementById('unit-surveyor').value = tx.unitSurveyor;
+            document.getElementById('cost-surveyor').value = formatNumberID(tx.costSurveyor);
+
+            document.getElementById('unit-ops').value = tx.unitOps;
+            document.getElementById('cost-ops').value = formatNumberID(tx.costOps);
+
+            document.getElementById('unit-tax').value = tx.unitTax;
+            document.getElementById('cost-tax').value = formatNumberID(tx.costTax);
+
+            const scopeRadio = document.querySelector(`input[name="funding-scope"][value="${tx.fundingScope || 'fob_only'}"]`);
+            if (scopeRadio) scopeRadio.checked = true;
+
+            if (tx.funderBasis === 'rp') {
+                const fRpInput = document.getElementById('funder-rp-input');
+                fRpInput.value = formatNumberID(tx.funderRp);
+                handleFunderRpChange(fRpInput);
+            } else {
+                handleFunderPctChange(tx.funderPct);
+            }
+
+            if (tx.mediatorBasis === 'rp') {
+                const mRpInput = document.getElementById('mediator-rp-input');
+                mRpInput.value = formatNumberID(tx.mediatorRp);
+                handleMediatorRpChange(mRpInput);
+            } else {
+                handleMediatorPctChange(tx.mediatorPct);
+            }
+        }
+
+        // Fitur Print / Cetak PDF langsung dari item transaksi tersimpan
+        function printTransactionPDF(id) {
+            const tx = savedTransactions.find(t => t.id === id);
+            if (!tx) return;
+
+            applyTransactionToForm(tx);
             calculateAll();
+
             const now = new Date();
             const dateStr = now.toLocaleDateString('id-ID', {
                 day: '2-digit', month: 'long', year: 'numeric',
                 hour: '2-digit', minute: '2-digit'
             });
             document.getElementById('print-timestamp').textContent = `Dicetak: ${dateStr} WITA`;
-            const printTag = document.getElementById('print-editing-tag');
-            if (editingTransactionId) {
-                const tx = savedTransactions.find(t => t.id === editingTransactionId);
-                printTag.textContent = tx ? `[Ref: ${tx.code}]` : '';
-            } else {
-                printTag.textContent = '';
-            }
+            document.getElementById('print-editing-tag').textContent = `[Ref: ${tx.code}]`;
             window.print();
+        }
+
+        // Salin WhatsApp langsung dari item transaksi tersimpan
+        function copyTransactionWA(id) {
+            const tx = savedTransactions.find(t => t.id === id);
+            if (!tx) return;
+
+            applyTransactionToForm(tx);
+            calculateAll();
+            copyToWhatsApp(tx.code);
         }
 
         // Muat riwayat transaksi dari localStorage
@@ -1467,8 +1591,8 @@
             const priceFOB = parseFormattedNumber(document.getElementById('price-fob').value);
             const priceCIF = parseFormattedNumber(document.getElementById('price-cif').value);
 
-            const costFreight = parseFormattedNumber(document.getElementById('cost-freight').value);
-            const unitFreight = document.getElementById('unit-freight').value;
+            const costFreightMt = parseFormattedNumber(document.getElementById('cost-freight-mt').value);
+            const costFreightTrip = parseFormattedNumber(document.getElementById('cost-freight-trip').value);
 
             const unitInsurance = document.getElementById('unit-insurance').value;
             const costInsurance = unitInsurance === 'pct'
@@ -1500,8 +1624,9 @@
                 cargoMT,
                 priceFOB,
                 priceCIF,
-                costFreight,
-                unitFreight,
+                freightBasis,
+                costFreightMt,
+                costFreightTrip,
                 costInsurance,
                 unitInsurance,
                 costSurveyor,
@@ -1587,50 +1712,7 @@
             if (!tx) return;
 
             editingTransactionId = tx.id;
-
-            document.getElementById('mine-source').value = tx.mineSource;
-            document.getElementById('coal-gar').value = tx.coalGar;
-            setCargoPreset(tx.cargoMT);
-
-            document.getElementById('price-fob').value = formatNumberID(tx.priceFOB);
-            document.getElementById('price-cif').value = formatNumberID(tx.priceCIF);
-
-            document.getElementById('unit-freight').value = tx.unitFreight;
-            document.getElementById('cost-freight').value = formatNumberID(tx.costFreight);
-
-            document.getElementById('unit-insurance').value = tx.unitInsurance;
-            handleInsuranceUnitChange();
-            document.getElementById('cost-insurance').value = tx.unitInsurance === 'pct'
-                ? tx.costInsurance
-                : formatNumberID(tx.costInsurance);
-
-            document.getElementById('unit-surveyor').value = tx.unitSurveyor;
-            document.getElementById('cost-surveyor').value = formatNumberID(tx.costSurveyor);
-
-            document.getElementById('unit-ops').value = tx.unitOps;
-            document.getElementById('cost-ops').value = formatNumberID(tx.costOps);
-
-            document.getElementById('unit-tax').value = tx.unitTax;
-            document.getElementById('cost-tax').value = formatNumberID(tx.costTax);
-
-            const scopeRadio = document.querySelector(`input[name="funding-scope"][value="${tx.fundingScope || 'fob_only'}"]`);
-            if (scopeRadio) scopeRadio.checked = true;
-
-            if (tx.funderBasis === 'rp') {
-                const fRpInput = document.getElementById('funder-rp-input');
-                fRpInput.value = formatNumberID(tx.funderRp);
-                handleFunderRpChange(fRpInput);
-            } else {
-                handleFunderPctChange(tx.funderPct);
-            }
-
-            if (tx.mediatorBasis === 'rp') {
-                const mRpInput = document.getElementById('mediator-rp-input');
-                mRpInput.value = formatNumberID(tx.mediatorRp);
-                handleMediatorRpChange(mRpInput);
-            } else {
-                handleMediatorPctChange(tx.mediatorPct);
-            }
+            applyTransactionToForm(tx);
 
             // Update UI Mode Edit
             document.getElementById('editing-mode-pill').classList.remove('hidden');
@@ -1681,80 +1763,82 @@
             showToast('Transaksi berhasil dihapus dari daftar.');
         }
 
-        // Render Daftar Transaksi Tersimpan
+        // Render Daftar Transaksi Tersimpan (Responsive Card Tanpa Horizontal Scroll di HP)
         function renderSavedTransactions() {
             const countBadge = document.getElementById('saved-tx-count');
             const emptyState = document.getElementById('saved-tx-empty');
-            const tableWrapper = document.getElementById('saved-tx-table-wrapper');
-            const tbody = document.getElementById('saved-tx-tbody');
+            const listContainer = document.getElementById('saved-tx-list');
 
             countBadge.textContent = `${savedTransactions.length} Transaksi`;
 
             if (savedTransactions.length === 0) {
                 emptyState.classList.remove('hidden');
-                tableWrapper.classList.add('hidden');
-                tbody.innerHTML = '';
+                listContainer.classList.add('hidden');
+                listContainer.innerHTML = '';
                 return;
             }
 
             emptyState.classList.add('hidden');
-            tableWrapper.classList.remove('hidden');
-            tbody.innerHTML = '';
+            listContainer.classList.remove('hidden');
+            listContainer.innerHTML = '';
 
             savedTransactions.forEach(tx => {
                 const isEditing = tx.id === editingTransactionId;
                 const isConfirmDelete = tx.id === pendingDeleteId;
 
-                const tr = document.createElement('tr');
-                tr.className = isEditing
-                    ? 'bg-sky-950/35 border-l-2 border-l-sky-400'
-                    : 'hover:bg-slate-800/50 transition';
+                const card = document.createElement('div');
+                card.className = isEditing
+                    ? 'p-4 rounded-xl bg-sky-950/35 border border-sky-500/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 transition'
+                    : 'p-4 rounded-xl bg-coal-950/80 border border-slate-800 hover:border-slate-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 transition';
 
-                tr.innerHTML = `
-                    <td class="py-3 px-3 whitespace-nowrap">
-                        <div class="font-mono font-bold text-amber-400">${tx.code}</div>
-                        <div class="text-[11px] text-slate-400">${tx.updatedAt}</div>
-                    </td>
-                    <td class="py-3 px-3">
-                        <div class="font-semibold text-white">${tx.mineSource}</div>
-                        <span class="inline-block mt-0.5 px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">${tx.coalGar} GAR</span>
-                    </td>
-                    <td class="py-3 px-3 text-right font-mono font-semibold text-slate-200 whitespace-nowrap">
-                        ${formatNumberID(tx.cargoMT)} MT
-                    </td>
-                    <td class="py-3 px-3 text-right font-mono whitespace-nowrap">
-                        <div class="text-slate-300">${formatRupiah(tx.priceFOB)}</div>
-                        <div class="text-emerald-400 text-[11px]">&rarr; ${formatRupiah(tx.priceCIF)}</div>
-                    </td>
-                    <td class="py-3 px-3 text-right font-mono whitespace-nowrap">
-                        <div class="text-amber-300 font-bold">${formatRupiah(tx.summary.funderMT)}/MT</div>
-                        <div class="text-[11px] text-slate-400">(${Number(tx.summary.funderPct).toFixed(1)}%)</div>
-                    </td>
-                    <td class="py-3 px-3 text-right font-mono whitespace-nowrap">
-                        <div class="text-purple-300 font-bold">${formatRupiah(tx.summary.mediatorMT)}/MT</div>
-                        <div class="text-[11px] text-slate-400">(${Number(tx.summary.mediatorPct).toFixed(1)}%)</div>
-                    </td>
-                    <td class="py-3 px-3 text-right font-mono whitespace-nowrap">
-                        <div class="text-emerald-300 font-bold">${formatRupiah(tx.summary.traderTotal)}</div>
-                        <div class="text-[11px] text-slate-400">${formatRupiah(tx.summary.traderMT)}/MT</div>
-                    </td>
-                    <td class="py-3 px-3 text-center whitespace-nowrap">
-                        <div class="inline-flex items-center gap-1.5">
-                            <button type="button" onclick="editTransaction('${tx.id}')" class="px-2.5 py-1.5 text-[11px] font-semibold rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 transition" title="Muat dan edit transaksi ini">
-                                Edit
-                            </button>
-                            <button type="button" onclick="deleteTransaction('${tx.id}')" class="px-2.5 py-1.5 text-[11px] font-semibold rounded-lg ${isConfirmDelete ? 'bg-rose-600 text-white border border-rose-400' : 'bg-rose-950/50 hover:bg-rose-900/60 text-rose-300 border border-rose-800/60'} transition" title="Hapus transaksi">
-                                ${isConfirmDelete ? 'Yakin Hapus?' : 'Hapus'}
-                            </button>
+                card.innerHTML = `
+                    <!-- Hanya menampilkan Nama Transaksi / IUP (beserta kode & waktu) -->
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="font-mono text-[11px] font-bold text-amber-400">${tx.code}</span>
+                            <span class="text-slate-600">&bull;</span>
+                            <span class="text-[11px] text-slate-400">${tx.updatedAt}</span>
                         </div>
-                    </td>
+                        <div class="text-sm sm:text-base font-bold text-white break-words leading-snug">${tx.mineSource}</div>
+                    </div>
+
+                    <!-- Tombol Aksi Lengkap (Print PDF, Salin WA, Edit, Hapus) tanpa geser kanan di HP -->
+                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-800/80">
+                        <button type="button" onclick="printTransactionPDF('${tx.id}')" class="px-3 py-2 text-xs font-semibold rounded-lg bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/40 transition flex items-center justify-center gap-1.5" title="Cetak PDF transaksi ini">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                            </svg>
+                            <span>Print PDF</span>
+                        </button>
+
+                        <button type="button" onclick="copyTransactionWA('${tx.id}')" class="px-3 py-2 text-xs font-semibold rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 transition flex items-center justify-center gap-1.5" title="Salin ringkasan WhatsApp">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+                            </svg>
+                            <span>Salin WA</span>
+                        </button>
+
+                        <button type="button" onclick="editTransaction('${tx.id}')" class="px-3 py-2 text-xs font-semibold rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition flex items-center justify-center gap-1.5" title="Muat dan edit transaksi ini">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                            </svg>
+                            <span>Edit</span>
+                        </button>
+
+                        <button type="button" onclick="deleteTransaction('${tx.id}')" class="px-3 py-2 text-xs font-semibold rounded-lg ${isConfirmDelete ? 'bg-rose-600 text-white border border-rose-400' : 'bg-rose-950/50 hover:bg-rose-900/60 text-rose-300 border border-rose-800/60'} transition flex items-center justify-center gap-1.5" title="Hapus transaksi">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                            <span>${isConfirmDelete ? 'Yakin Hapus?' : 'Hapus'}</span>
+                        </button>
+                    </div>
                 `;
-                tbody.appendChild(tr);
+                listContainer.appendChild(card);
             });
         }
 
         // Salin Ringkasan Rapi ke Clipboard untuk WhatsApp
-        function copyToWhatsApp() {
+        function copyToWhatsApp(txCode = '') {
             const mineSource = document.getElementById('mine-source').value.trim() || '-';
             const coalGar = document.getElementById('coal-gar').value.trim() || '-';
             const cargo = document.getElementById('cargo-mt').value;
@@ -1779,8 +1863,9 @@
             const tMT = document.getElementById('kpi-trader-mt').textContent;
             const tTot = document.getElementById('box-trader-total').textContent;
 
+            const headerCode = txCode ? ` (${txCode})` : '';
             const summaryText = 
-`*SIMULASI TRADING BATUBARA (FOB -> CIF)*
+`*SIMULASI TRADING BATUBARA (FOB -> CIF)${headerCode}*
 • Sumber Tambang / IUP: *${mineSource}*
 • Kualitas: *${coalGar} GAR kcal/kg*
 • Kargo Tongkang: *${cargo} MT*
