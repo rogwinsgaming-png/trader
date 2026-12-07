@@ -185,22 +185,6 @@
                 </div>
             </div>
 
-            <!-- Action Toolbar -->
-            <div class="no-print flex flex-wrap items-center gap-2">
-                <!-- Proses / Simpan Transaksi -->
-                <button type="button" id="btn-process-tx" onclick="processTransaction()" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-amber-500 hover:bg-amber-400 text-coal-950 shadow-lg shadow-amber-500/20 transition flex items-center gap-1.5" title="Proses dan simpan transaksi ke daftar riwayat">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    <span id="btn-process-tx-label">Proses Transaksi</span>
-                </button>
-
-                <!-- Print PDF -->
-                <button type="button" onclick="printPDF()" class="px-3 py-2 text-xs font-semibold rounded-xl bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/40 transition flex items-center gap-1.5" title="Cetak atau Simpan sebagai PDF">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
-                    </svg>
-                    <span>Print PDF</span>
             <!-- Action Toolbar (Dirapikan: Print PDF & Salin WA dipindah ke Daftar Transaksi) -->
             <div class="no-print flex flex-wrap items-center gap-2">
                 <!-- Proses / Simpan Transaksi -->
@@ -776,22 +760,43 @@
                     </div>
 
                     <div class="overflow-x-auto -mx-2 px-2">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="border-b border-slate-800 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                                    <th class="py-2.5 px-1.5">F : P : T</th>
-                                    <th class="py-2.5 px-1.5 text-right">Funder/MT</th>
-                                    <th class="py-2.5 px-1.5 text-right">ROI</th>
-                                    <th class="py-2.5 px-1.5 text-right">Partner/MT</th>
-                                    <th class="py-2.5 px-1.5 text-right">Trader/MT</th>
-                                    <th class="py-2.5 px-1.5 text-right">Tot. Trader</th>
-                                </tr>
-                            </thead>
-                            <tbody id="negotiation-matrix-body" class="divide-y divide-slate-800/60 text-[11px] sm:text-xs font-mono">
-                                <!-- Diisi dinamis oleh JS -->
-                            </tbody>
-                        </table>
-                    </div>
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-800 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                <th class="py-2.5 px-1.5">F : P : T</th>
+                                <th class="py-2.5 px-1.5 text-right">Funder/MT</th>
+                                <th class="py-2.5 px-1.5 text-right">ROI</th>
+                                <th class="py-2.5 px-1.5 text-right">Partner/MT</th>
+                                <th class="py-2.5 px-1.5 text-right">Trader/MT</th>
+                                <th class="py-2.5 px-1.5 text-right">Tot. Trader</th>
+                            </tr>
+                        </thead>
+                        <tbody id="negotiation-matrix-body" class="divide-y divide-slate-800/60 text-[11px] sm:text-xs font-mono">
+                            <!-- Diisi dinamis oleh JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- SECTION BAWAH: DAFTAR PROSES TRANSAKSI TERSIMPAN (MOBILE-FRIENDLY TANPA GESER KANAN) -->
+    <section id="saved-transactions-section" class="no-print mt-8 bg-coal-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center font-bold shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                    </svg>
+                </span>
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold text-white">Transaksi yang Telah Diproses</h3>
+                    <p class="text-xs text-slate-400">Pilih transaksi untuk <span class="text-sky-300 font-semibold">Print PDF</span>, <span class="text-emerald-300 font-semibold">Salin WA</span>, <span class="text-amber-300 font-semibold">Edit</span>, atau hapus.</p>
+                </div>
+            </div>
+            <span id="saved-tx-count" class="px-3 py-1 text-xs font-bold rounded-full bg-slate-800 text-slate-300 border border-slate-700">0 Transaksi</span>
+        </div>
                 </div>
 
             </div>
