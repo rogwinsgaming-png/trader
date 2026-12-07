@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Margin & Profit Sharing Batubara (FOB ke CIF)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        coal: {
+                            950: '#090d16',
+                            900: '#0f172a',
+                            850: '#162033',
+                            800: '#1e293b',
+                            700: '#334155',
+                        },
+                        amber: {
+                            450: '#f59e0b',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar & number input cleanup */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        
+        /* Custom range slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            background: #334155;
+            height: 0.5rem;
+            border-radius: 0.5rem;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -6px;
+            background-color: #f59e0b;
+            height: 1.25rem;
+            width: 1.25rem;
+            border-radius: 9999px;
+            border: 2px solid #0f172a;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Print / Export PDF Styles */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm;
+            }
+            body {
+                background-color: #ffffff !important;
+                color: #0f172a !important;
+                padding-bottom: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            header {
+                position: static !important;
+                background: #ffffff !important;
+                border-bottom: 2px solid #0f172a !important;
+                color: #0f172a !important;
+            }
+            header h1 {
+                color: #0f172a !important;
+            }
+            .bg-coal-950, .bg-coal-900, .bg-coal-850, .bg-coal-800, .bg-coal-950\/70, .bg-coal-950\/80 {
+                background-color: #ffffff !important;
+                border-color: #cbd5e1 !important;
+                color: #0f172a !important;
+                box-shadow: none !important;
+            }
+            .text-white, .text-slate-100, .text-slate-200, .text-slate-300 {
+                color: #0f172a !important;
+            }
+            .text-slate-400, .text-slate-500 {
+                color: #475569 !important;
+            }
+            .text-amber-300, .text-amber-400 {
+                color: #b45309 !important;
+            }
+            .text-emerald-300, .text-emerald-400 {
+                color: #047857 !important;
+            }
+            .text-purple-300, .text-purple-400 {
+                color: #6d28d9 !important;
+            }
+            .text-sky-300, .text-sky-400 {
+                color: #0369a1 !important;
+            }
+            input, select {
+                border: none !important;
+                background: transparent !important;
+                color: #0f172a !important;
+                padding-left: 0 !important;
+                font-weight: 700 !important;
+            }
+            input[type="range"], button {
+                display: none !important;
+            }
+            .lg\:sticky {
+                position: static !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-coal-950 text-slate-100 font-sans antialiased selection:bg-amber-500 selection:text-coal-950 pb-16">
+
+    <!-- Toast Notification (Pengganti alert) -->
+    <div id="toast" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-2xl border border-emerald-400/30 flex items-center gap-3 text-sm font-medium">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span id="toast-message">Ringkasan berhasil disalin ke clipboard!</span>
+        </div>
+    </div>
+
+    <!-- Print Header Info (Hanya muncul saat cetak PDF) -->
+    <div class="hidden print-only mb-4 pb-2 border-b border-slate-300 flex justify-between items-center text-xs text-slate-600">
+        <div>
+            <span class="font-bold text-slate-900 uppercase tracking-wider">Dokumen Simulasi & Profit Sharing Trading Batubara</span>
+            <span id="print-editing-tag" class="ml-2 font-semibold text-amber-700"></span>
+        </div>
+        <div id="print-timestamp">Dicetak: -</div>
+    </div>
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-30 bg-coal-900/90 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-coal-950 shadow-lg shadow-amber-500/20 shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">CoalTrade Calc</h1>
+                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 rounded-full">FOB &rarr; CIF</span>
+                        <span id="editing-mode-pill" class="hidden px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/40 rounded-full">Mode Edit</span>
+                    </div>
+                    <p class="text-xs text-slate-400 hidden sm:block">Kalkulator Margin, Proses Transaksi & Profit Sharing Funder</p>
+                </div>
+            </div>
+
+            <!-- Action Toolbar -->
+            <div class="no-print flex flex-wrap items-center gap-2">
+                <!-- Proses / Simpan Transaksi -->
+                <button type="button" id="btn-process-tx" onclick="processTransaction()" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-amber-500 hover:bg-amber-400 text-coal-950 shadow-lg shadow-amber-500/20 transition flex items-center gap-1.5" title="Proses dan simpan transaksi ke daftar riwayat">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span id="btn-process-tx-label">Proses Transaksi</span>
+                </button>
+
+                <!-- Print PDF -->
+                <button type="button" onclick="printPDF()" class="px-3 py-2 text-xs font-semibold rounded-xl bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/40 transition flex items-center gap-1.5" title="Cetak atau Simpan sebagai PDF">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                    </svg>
+                    <span>Print PDF</span>
+                </button>
+
+                <!-- Refresh / Hitung Ulang -->
+                <button type="button" onclick="refreshCalculator()" class="px-3 py-2 text-xs font-semibold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5" title="Refresh & hitung ulang seluruh parameter">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Refresh</span>
+                </button>
+
+                <!-- Simulasi Realistis -->
+                <button type="button" onclick="loadSampleData()" class="px-3 py-2 text-xs font-semibold rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 transition flex items-center gap-1.5" title="Isi contoh angka transaksi realistis">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    <span class="hidden md:inline">Simulasi</span>
+                </button>
+
+                <!-- Reset -->
+                <button type="button" onclick="resetForm()" class="px-3 py-2 text-xs font-semibold rounded-xl bg-slate-800 hover:bg-rose-950/60 text-slate-300 hover:text-rose-400 border border-slate-700 hover:border-rose-800 transition flex items-center gap-1.5" title="Kosongkan form untuk transaksi baru">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Reset</span>
+                </button>
+
+                <!-- Salin WA -->
+                <button type="button" onclick="copyToWhatsApp()" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+                    </svg>
+                    <span>Salin WA</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        
+        <!-- Banner Notifikasi Saat Sedang Mengedit Transaksi -->
+        <div id="editing-banner" class="no-print hidden mb-5 p-3.5 rounded-2xl bg-sky-950/60 border border-sky-500/40 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                    </svg>
+                </span>
+                <div class="text-xs">
+                    <span class="font-bold text-sky-300 block">Sedang Mengedit Transaksi: <span id="editing-tx-title" class="text-white">-</span></span>
+                    <span class="text-slate-400">Ubah angka di bawah lalu klik <strong class="text-amber-300">Simpan Perubahan</strong>, atau batalkan untuk membuat transaksi baru.</span>
+                </div>
+            </div>
+            <button type="button" onclick="cancelEditTransaction()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                Batal Edit
+            </button>
+        </div>
+
+        <!-- Top Quick KPI Banner (Mobile & Desktop friendly) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+            <!-- KPI 1: Net Margin Bersih / MT -->
+            <div class="bg-coal-900 border border-slate-800 rounded-2xl p-4 relative overflow-hidden">
+                <div class="text-xs font-medium text-slate-400 mb-1">Net Margin Bersih / MT</div>
+                <div id="kpi-net-margin-mt" class="text-lg sm:text-2xl font-bold font-mono text-white">Rp 0</div>
+                <div id="kpi-net-margin-pct" class="text-xs text-slate-400 mt-1">0.0% dari harga jual CIF</div>
+            </div>
+
+            <!-- KPI 2: Jatah Funder / MT -->
+            <div class="bg-coal-900 border border-amber-500/30 rounded-2xl p-4 relative overflow-hidden">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-medium text-amber-400">Jatah Funder / MT</span>
+                    <span id="kpi-funder-share-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">50%</span>
+                </div>
+                <div id="kpi-funder-mt" class="text-lg sm:text-2xl font-bold font-mono text-amber-400">Rp 0</div>
+                <div id="kpi-funder-roi" class="text-xs text-slate-300 mt-1">ROI Modal: <span class="font-semibold text-amber-300">0.00%</span></div>
+            </div>
+
+            <!-- KPI 3: Net Profit Trader / MT -->
+            <div class="bg-coal-900 border border-emerald-500/30 rounded-2xl p-4 relative overflow-hidden">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-medium text-emerald-400">Net Profit Trader / MT</span>
+                    <span id="kpi-trader-share-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">50%</span>
+                </div>
+                <div id="kpi-trader-mt" class="text-lg sm:text-2xl font-bold font-mono text-emerald-400">Rp 0</div>
+                <div id="kpi-trader-total" class="text-xs text-slate-300 mt-1">Total: <span class="font-semibold text-emerald-300">Rp 0</span></div>
+            </div>
+
+                    <!-- KPI 4: Jatah Partner / Mediator / MT -->
+            <div class="bg-coal-900 border border-purple-500/30 rounded-2xl p-4 relative overflow-hidden">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-medium text-purple-400">Partner / Mediator</span>
+                    <span id="kpi-mediator-share-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300">10%</span>
+                </div>
+                <div id="kpi-mediator-mt" class="text-lg sm:text-2xl font-bold font-mono text-purple-400">Rp 0</div>
+                <div id="kpi-mediator-total" class="text-xs text-slate-300 mt-1">Total: <span class="font-semibold text-purple-300">Rp 0</span></div>
+            </div>
+        </div>
+
+        <!-- 2 Column Main Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- LEFT COLUMN: INPUT PARAMETERS (7 cols on lg) -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- SECTION 1: Identitas Sumber Tambang, Kualitas GAR, Kargo & Harga Utama -->
+                <section class="bg-coal-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center font-bold text-sm">1</span>
+                            <h2 class="text-base sm:text-lg font-bold text-white">Sumber Tambang, Kualitas (GAR) & Harga Utama</h2>
+                        </div>
+                    </div>
+
+                    <!-- Identitas Tambang & Kualitas GAR -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-5 pb-5 border-b border-slate-800">
+                        <div class="sm:col-span-7">
+                            <label for="mine-source" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Nama Sumber Tambang / IUP</label>
+                            <input type="text" id="mine-source" value="PT Tambang Kaltim (Jetty Mahakam)" oninput="calculateAll()" class="w-full bg-coal-950 border border-slate-700 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-4 py-2.5 text-sm font-medium text-white outline-none transition" placeholder="Contoh: PT Kaltim Bara / Pit Muara">
+                        </div>
+
+                        <div class="sm:col-span-5">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="coal-gar" class="block text-xs font-semibold uppercase tracking-wider text-amber-400">Kualitas (GAR)</label>
+                                <div class="flex gap-1">
+                                    <button type="button" onclick="setGarPreset(3800)" class="px-1.5 py-0.5 text-[10px] font-mono rounded bg-coal-800 hover:bg-slate-700 text-slate-300 border border-slate-700">3800</button>
+                                    <button type="button" onclick="setGarPreset(4200)" class="px-1.5 py-0.5 text-[10px] font-mono rounded bg-coal-800 hover:bg-slate-700 text-slate-300 border border-slate-700">4200</button>
+                                    <button type="button" onclick="setGarPreset(5000)" class="px-1.5 py-0.5 text-[10px] font-mono rounded bg-coal-800 hover:bg-slate-700 text-slate-300 border border-slate-700">5000</button>
+                                </div>
+                            </div>
+                            <div class="relative">
+                                <input type="text" inputmode="numeric" id="coal-gar" value="4200" oninput="calculateAll()" class="w-full bg-coal-950 border border-amber-500/40 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl pl-3.5 pr-24 py-2.5 text-sm font-mono font-bold text-amber-300 outline-none transition" placeholder="4200">
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400 bg-coal-800 px-2 py-0.5 rounded">GAR kcal/kg</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tonase Input & Presets -->
+                    <div class="mb-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <label for="cargo-mt" class="text-xs font-semibold uppercase tracking-wider text-slate-300">Kapasitas Kargo Tongkang (MT)</label>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" onclick="setCargoPreset(5500)" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-coal-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">270ft (5.500 MT)</button>
+                                <button type="button" onclick="setCargoPreset(7500)" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 transition">300ft (7.500 MT)</button>
+                                <button type="button" onclick="setCargoPreset(10000)" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-coal-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">330ft (10.000 MT)</button>
+                            </div>
+                        </div>
+                        <div class="relative">
+                            <input type="text" inputmode="numeric" id="cargo-mt" value="7.500" data-raw="7500" class="num-input w-full bg-coal-950 border border-slate-700 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-4 py-3 text-base sm:text-lg font-mono font-bold text-white outline-none transition" placeholder="0">
+                            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 bg-coal-800 px-2.5 py-1 rounded-md">Metrik Ton (MT)</span>
+                        </div>
+                    </div>
+
+                    <!-- Harga Beli FOB vs Harga Jual CIF -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="price-fob" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Harga Beli IUP (FOB Tongkang)</label>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">Rp</span>
+                                <input type="text" inputmode="numeric" id="price-fob" value="680.000" data-raw="680000" class="num-input w-full bg-coal-950 border border-slate-700 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl pl-10 pr-14 py-3 text-base font-mono font-bold text-white outline-none transition" placeholder="0">
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">/ MT</span>
+                            </div>
+                            <p id="sub-total-fob" class="text-[11px] text-slate-400 mt-1.5">Total Beli FOB: Rp 5.100.000.000</p>
+                        </div>
+
+                        <div>
+                            <label for="price-cif" class="block text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-1.5">Harga Jual Buyer (CIF Jetty Semen)</label>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-emerald-500">Rp</span>
+                                <input type="text" inputmode="numeric" id="price-cif" value="935.000" data-raw="935000" class="num-input w-full bg-coal-950 border border-emerald-500/40 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-xl pl-10 pr-14 py-3 text-base font-mono font-bold text-emerald-300 outline-none transition" placeholder="0">
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">/ MT</span>
+                            </div>
+                            <p id="sub-total-cif" class="text-[11px] text-slate-400 mt-1.5">Total Kontrak CIF: Rp 7.012.500.000</p>
+                        </div>
+                    </div>
+
+                    <!-- Gross Spread Strip -->
+                    <div class="mt-4 pt-3.5 border-t border-slate-800 flex items-center justify-between text-xs sm:text-sm">
+                        <span class="text-slate-400">Gross Spread (Selisih CIF - FOB):</span>
+                        <span id="gross-spread-display" class="font-mono font-bold text-sky-400">Rp 255.000 / MT</span>
+                    </div>
+                </section>
+
+                <!-- SECTION 2: Rincian Biaya Logistik & Operasional -->
+                <section class="bg-coal-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center font-bold text-sm">2</span>
+                            <div>
+                                <h2 class="text-base sm:text-lg font-bold text-white">Biaya Logistik & Operasional (FOB &rarr; CIF)</h2>
+                                <p class="text-xs text-slate-400">Pilih satuan <span class="text-slate-200 font-medium">Per MT</span> atau <span class="text-slate-200 font-medium">Lump Sum (Total)</span> pada tiap komponen</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3.5">
+                        <!-- Cost Item 1: Freight Tongkang -->
+                        <div class="bg-coal-950/70 border border-slate-800/90 rounded-xl p-3.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <label class="text-xs font-semibold text-slate-200">1. Freight / Sewa Tongkang (Tug & Barge)</label>
+                                <div class="flex items-center gap-2">
+                                    <span id="eq-freight" class="text-[11px] font-mono text-slate-400">Total: Rp 1.162.500.000</span>
+                                    <select id="unit-freight" onchange="calculateAll()" class="bg-coal-800 text-xs text-amber-300 font-medium rounded-lg px-2 py-1 border border-slate-700 outline-none">
+                                        <option value="mt" selected>Rp / MT</option>
+                                        <option value="total">Lump Sum</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">Rp</span>
+                                <input type="text" inputmode="numeric" id="cost-freight" value="155.000" data-raw="155000" class="num-input w-full bg-coal-900 border border-slate-700 focus:border-sky-500 rounded-lg pl-9 pr-4 py-2 text-sm font-mono font-semibold text-white outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Cost Item 2: Asuransi Kargo (Marine Cargo Insurance) -->
+                        <div class="bg-coal-950/70 border border-slate-800/90 rounded-xl p-3.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <label class="text-xs font-semibold text-slate-200">2. Asuransi Kargo (Marine Cargo Insurance)</label>
+                                <div class="flex items-center gap-2">
+                                    <span id="eq-insurance" class="text-[11px] font-mono text-slate-400">= Rp 1.870 / MT</span>
+                                    <select id="unit-insurance" onchange="handleInsuranceUnitChange()" class="bg-coal-800 text-xs text-amber-300 font-medium rounded-lg px-2 py-1 border border-slate-700 outline-none">
+                                        <option value="pct" selected>% Nilai CIF</option>
+                                        <option value="mt">Rp / MT</option>
+                                        <option value="total">Lump Sum</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="relative">
+                                <span id="prefix-insurance" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">%</span>
+                                <input type="text" inputmode="decimal" id="cost-insurance" value="0.20" data-raw="0.2" class="decimal-input w-full bg-coal-900 border border-slate-700 focus:border-sky-500 rounded-lg pl-9 pr-4 py-2 text-sm font-mono font-semibold text-white outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Cost Item 3: Surveyor COA / COW & Draught Survey -->
+                        <div class="bg-coal-950/70 border border-slate-800/90 rounded-xl p-3.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <label class="text-xs font-semibold text-slate-200">3. Surveyor (COA, COW & Draught Survey)</label>
+                                <div class="flex items-center gap-2">
+                                    <span id="eq-surveyor" class="text-[11px] font-mono text-slate-400">Total: Rp 45.000.000</span>
+                                    <select id="unit-surveyor" onchange="calculateAll()" class="bg-coal-800 text-xs text-amber-300 font-medium rounded-lg px-2 py-1 border border-slate-700 outline-none">
+                                        <option value="mt" selected>Rp / MT</option>
+                                        <option value="total">Lump Sum</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">Rp</span>
+                                <input type="text" inputmode="numeric" id="cost-surveyor" value="6.000" data-raw="6000" class="num-input w-full bg-coal-900 border border-slate-700 focus:border-sky-500 rounded-lg pl-9 pr-4 py-2 text-sm font-mono font-semibold text-white outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Cost Item 4: Koordinasi Jetty / PBM / Cadangan Demurrage -->
+                        <div class="bg-coal-950/70 border border-slate-800/90 rounded-xl p-3.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <label class="text-xs font-semibold text-slate-200">4. Koordinasi Jetty / PBM / Cadangan Demurrage</label>
+                                <div class="flex items-center gap-2">
+                                    <span id="eq-ops" class="text-[11px] font-mono text-slate-400">Total: Rp 112.500.000</span>
+                                    <select id="unit-ops" onchange="calculateAll()" class="bg-coal-800 text-xs text-amber-300 font-medium rounded-lg px-2 py-1 border border-slate-700 outline-none">
+                                        <option value="mt" selected>Rp / MT</option>
+                                        <option value="total">Lump Sum</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">Rp</span>
+                                <input type="text" inputmode="numeric" id="cost-ops" value="15.000" data-raw="15000" class="num-input w-full bg-coal-900 border border-slate-700 focus:border-sky-500 rounded-lg pl-9 pr-4 py-2 text-sm font-mono font-semibold text-white outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Cost Item 5: Pajak / Admin Bank / Lain-lain -->
+                        <div class="bg-coal-950/70 border border-slate-800/90 rounded-xl p-3.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <label class="text-xs font-semibold text-slate-200">5. PPh / Biaya Bank / SKAB & Lain-lain</label>
+                                <div class="flex items-center gap-2">
+                                    <span id="eq-tax" class="text-[11px] font-mono text-slate-400">Total: Rp 105.000.000</span>
+                                    <select id="unit-tax" onchange="calculateAll()" class="bg-coal-800 text-xs text-amber-300 font-medium rounded-lg px-2 py-1 border border-slate-700 outline-none">
+                                        <option value="mt" selected>Rp / MT</option>
+                                        <option value="total">Lump Sum</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">Rp</span>
+                                <input type="text" inputmode="numeric" id="cost-tax" value="14.000" data-raw="14000" class="num-input w-full bg-coal-900 border border-slate-700 focus:border-sky-500 rounded-lg pl-9 pr-4 py-2 text-sm font-mono font-semibold text-white outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary Biaya Logistik & HPP -->
+                    <div class="mt-4 pt-4 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div class="bg-coal-950/80 border border-slate-800 rounded-xl p-3">
+                            <div class="text-slate-400 mb-0.5">Total Biaya Logistik</div>
+                            <div id="total-logistics-mt" class="font-mono font-bold text-sky-400 text-sm">Rp 191.870 / MT</div>
+                        </div>
+                        <div class="bg-coal-950/80 border border-slate-800 rounded-xl p-3">
+                            <div class="text-slate-400 mb-0.5">Total HPP CIF / MT</div>
+                            <div id="total-hpp-mt" class="font-mono font-bold text-white text-sm">Rp 871.870 / MT</div>
+                        </div>
+                        <div class="bg-coal-950/80 border border-slate-800 rounded-xl p-3">
+                            <div class="text-slate-400 mb-0.5">Total Logistik 1 Tongkang</div>
+                            <div id="total-logistics-all" class="font-mono font-bold text-slate-300 text-sm">Rp 1.439.025.000</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 3: Skema Sharing Profit Sinkronisasi Dua Arah -->
+                <section class="bg-coal-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center font-bold text-sm">3</span>
+                            <div>
+                                <h2 class="text-base sm:text-lg font-bold text-white">Skema Sharing Profit (Sinkronisasi Otomatis)</h2>
+                                <p class="text-xs text-slate-400">Isi <span class="text-slate-200 font-semibold">Persentase (%)</span> atau <span class="text-slate-200 font-semibold">Nominal (Rp/MT)</span> — kolom pasangannya otomatis menyesuaikan</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- KARTU 1: FUNDER -->
+                        <div class="bg-coal-950/80 border border-amber-500/30 rounded-xl p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-amber-400">1. Share ke Funder (Pemodal)</span>
+                                    <span id="badge-lock-funder" class="px-2 py-0.5 text-[10px] font-semibold rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">Basis: %</span>
+                                </div>
+                                <div class="flex gap-1">
+                                    <button type="button" onclick="setFunderPct(60)" class="px-2 py-0.5 text-[11px] font-semibold rounded bg-coal-800 hover:bg-slate-700 text-slate-300 border border-slate-700">60%</button>
+                                    <button type="button" onclick="setFunderPct(50)" class="px-2 py-0.5 text-[11px] font-semibold rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">50%</button>
+                                    <button type="button" onclick="setFunderPct(45)" class="px-2 py-0.5 text-[11px] font-semibold rounded bg-coal-800 hover:bg-slate-700 text-slate-300 border border-slate-700">45%</button>
+                                    <button type="button" onclick="setFunderPct(40)" class="px-2 py-0.5 text-[11px] font-semibold rounded bg-coal-800 hover:bg-slate-700 text-slate-300 border border-slate-700">40%</button>
+                                </div>
+                            </div>
+
+                            <!-- Input Side-by-Side: Persentase (%) & Nominal (Rp/MT) -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="funder-pct-input" class="block text-[11px] font-medium text-slate-400 mb-1">Porsi Funder (%)</label>
+                                    <div class="relative">
+                                        <input type="number" id="funder-pct-input" min="0" max="100" step="0.1" value="50" oninput="handleFunderPctChange(this.value)" class="w-full bg-coal-900 border border-amber-500/50 focus:border-amber-400 rounded-xl pl-3.5 pr-9 py-2.5 text-sm font-mono font-bold text-amber-300 outline-none transition">
+                                        <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="funder-rp-input" class="block text-[11px] font-medium text-slate-400 mb-1">Nominal Funder (Rp / MT)</label>
+                                    <div class="relative">
+                                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-amber-500">Rp</span>
+                                        <input type="text" inputmode="numeric" id="funder-rp-input" value="31.565" data-raw="31565" oninput="handleFunderRpChange(this)" class="w-full bg-coal-900 border border-amber-500/50 focus:border-amber-400 rounded-xl pl-9 pr-12 py-2.5 text-sm font-mono font-bold text-amber-300 outline-none transition">
+                                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">/ MT</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-3 pt-0.5">
+                                <input type="range" id="funder-pct-slider" min="0" max="100" step="0.5" value="50" oninput="handleFunderPctChange(this.value)" class="w-full">
+                                <span id="inline-funder-total" class="text-[11px] font-mono text-amber-300 whitespace-nowrap shrink-0">Total: Rp 236.737.500</span>
+                            </div>
+                        </div>
+
+                        <!-- KARTU 2: PARTNER / MEDIATOR -->
+                        <div class="bg-coal-950/80 border border-purple-500/30 rounded-xl p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-purple-400">2. Share ke Partner / Mediator</span>
+                                    <span id="badge-lock-mediator" class="px-2 py-0.5 text-[10px] font-semibold rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">Basis: %</span>
+                                </div>
+                                <div class="flex gap-1">
+                                    <button type="button" onclick="setMediatorPct(0)" class="px-2 py-0.5 text-[11px] font-semibold rounded bg-coal-800 hover:bg-slate-700 text-slate-300 border border-slate-700">0%</button>
+                                    <button type="button" onclick="setMediatorPct(5)" class="px-2 py-0.5 text-[11px] font-semibold rounded bg-coal-800 hover:bg-slate-700 text-slate-300 border border-slate-700">5%</button>
+                                    <button type="button" onclick="setMediatorPct(10)" class="px-2 py-0.5 text-[11px] font-semibold rounded bg-purple-500/20 text-purple-300 border border-purple-500/40">10%</button>
+                                    <button type="button" onclick="setMediatorPct(15)" class="px-2 py-0.5 text-[11px] font-semibold rounded bg-coal-800 hover:bg-slate-700 text-slate-300 border border-slate-700">15%</button>
+                                </div>
+                            </div>
+
+                            <!-- Input Side-by-Side: Persentase (%) & Nominal (Rp/MT) -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="mediator-pct-input" class="block text-[11px] font-medium text-slate-400 mb-1">Porsi Partner / Mediator (%)</label>
+                                    <div class="relative">
+                                        <input type="number" id="mediator-pct-input" min="0" max="100" step="0.1" value="10" oninput="handleMediatorPctChange(this.value)" class="w-full bg-coal-900 border border-purple-500/50 focus:border-purple-400 rounded-xl pl-3.5 pr-9 py-2.5 text-sm font-mono font-bold text-purple-300 outline-none transition">
+                                        <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="mediator-rp-input" class="block text-[11px] font-medium text-slate-400 mb-1">Nominal Partner / Mediator (Rp / MT)</label>
+                                    <div class="relative">
+                                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-purple-500">Rp</span>
+                                        <input type="text" inputmode="numeric" id="mediator-rp-input" value="6.313" data-raw="6313" oninput="handleMediatorRpChange(this)" class="w-full bg-coal-900 border border-purple-500/50 focus:border-purple-400 rounded-xl pl-9 pr-12 py-2.5 text-sm font-mono font-bold text-purple-300 outline-none transition">
+                                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">/ MT</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-3 pt-0.5">
+                                <input type="range" id="mediator-pct-slider" min="0" max="50" step="0.5" value="10" oninput="handleMediatorPctChange(this.value)" class="w-full">
+                                <span id="inline-mediator-total" class="text-[11px] font-mono text-purple-300 whitespace-nowrap shrink-0">Total: Rp 47.347.500</span>
+                            </div>
+                        </div>
+
+                        <!-- KARTU 3: RINGKASAN SISA TRADER (OTOMATIS) -->
+                        <div class="bg-emerald-950/25 border border-emerald-500/30 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div>
+                                <span class="font-bold uppercase tracking-wider text-emerald-400 block">3. Sisa Bersih Trader (Anda)</span>
+                                <span class="text-[11px] text-slate-400">Otomatis = 100% Net Margin dikurangi Funder & Partner</span>
+                            </div>
+                            <div class="text-right font-mono">
+                                <div class="text-sm font-extrabold text-emerald-300"><span id="inline-trader-pct">40.0%</span> &bull; <span id="inline-trader-mt">Rp 25.252 / MT</span></div>
+                                <div id="inline-trader-total" class="text-[11px] text-emerald-400">Total: Rp 189.390.000</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Opsi Cakupan Pendanaan Funder -->
+                    <div class="mt-5 pt-4 border-t border-slate-800">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Skema Modal Kerja yang Ditalangi Funder (Untuk Hitung ROI)</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="cursor-pointer flex items-start gap-2.5 p-3 rounded-xl bg-coal-950 border border-slate-700 has-[:checked]:border-sky-500 has-[:checked]:bg-sky-950/20 transition">
+                                <input type="radio" name="funding-scope" value="fob_only" checked onchange="calculateAll()" class="mt-0.5 accent-sky-500">
+                                <div>
+                                    <div class="text-xs font-bold text-white">Hanya Pembelian FOB IUP</div>
+                                    <div class="text-[11px] text-slate-400">Freight & ops dibayar saat pencairan / DP buyer</div>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer flex items-start gap-2.5 p-3 rounded-xl bg-coal-950 border border-slate-700 has-[:checked]:border-sky-500 has-[:checked]:bg-sky-950/20 transition">
+                                <input type="radio" name="funding-scope" value="full_cif" onchange="calculateAll()" class="mt-0.5 accent-sky-500">
+                                <div>
+                                    <div class="text-xs font-bold text-white">Full HPP (FOB + Logistik CIF)</div>
+                                    <div class="text-[11px] text-slate-400">Funder talangi pembelian batu + seluruh logistik</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- RIGHT COLUMN: DASHBOARD RINGKASAN & NEGOSIASI (5 cols on lg) -->
+            <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-20">
+                
+                <!-- Card Utama: Breakdown Hasil & Pembagian Profit -->
+                <div class="bg-coal-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl">
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-white">Ringkasan Hasil Transaksi</h3>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                <span id="summary-mine-name" class="text-xs font-medium text-slate-300">PT Tambang Kaltim (Jetty Mahakam)</span>
+                                <span class="text-slate-600">&bull;</span>
+                                <span id="summary-coal-gar" class="px-2 py-0.5 text-[11px] font-mono font-bold rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">4200 GAR</span>
+                            </div>
+                        </div>
+                        <span id="status-margin-badge" class="px-2.5 py-1 text-xs font-bold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">PROFITABLE</span>
+                    </div>
+
+                    <!-- Warning Alert if Negative Margin or Over 100% Share -->
+                    <div id="negative-margin-alert" class="hidden mb-4 p-3.5 rounded-xl bg-rose-950/70 border border-rose-500/50 text-rose-200 text-xs">
+                        <strong id="alert-title" class="font-bold block text-rose-400 mb-0.5">Perhatian: Margin Negatif (Rugi)!</strong>
+                        <span id="alert-desc">Harga jual CIF lebih rendah daripada Total HPP (FOB + Biaya Logistik). Naikkan harga jual atau tekan biaya freight.</span>
+                    </div>
+
+                    <!-- Visual 3-Way Split Bar -->
+                    <div class="mb-5 pt-2">
+                        <div class="flex flex-wrap justify-between gap-1 text-[11px] font-bold mb-1.5">
+                            <span class="text-amber-400">Funder (<span id="bar-funder-pct">50.0%</span>)</span>
+                            <span class="text-purple-400">Partner/Med (<span id="bar-mediator-pct">10.0%</span>)</span>
+                            <span class="text-emerald-400">Trader (<span id="bar-trader-pct">40.0%</span>)</span>
+                        </div>
+                        <div class="w-full h-3.5 bg-coal-950 rounded-full overflow-hidden flex p-0.5 border border-slate-800 gap-0.5">
+                            <div id="bar-funder-fill" class="bg-gradient-to-r from-amber-500 to-amber-400 h-full rounded-l-full transition-all duration-300" style="width: 50%"></div>
+                            <div id="bar-mediator-fill" class="bg-gradient-to-r from-purple-500 to-purple-400 h-full transition-all duration-300" style="width: 10%"></div>
+                            <div id="bar-trader-fill" class="bg-gradient-to-r from-emerald-500 to-emerald-400 h-full rounded-r-full transition-all duration-300" style="width: 40%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Rincian Per MT & Total Shipment -->
+                    <div class="space-y-2.5 text-xs sm:text-sm border-t border-slate-800 pt-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400">Harga Jual CIF Buyer</span>
+                            <span id="res-cif-mt" class="font-mono font-semibold text-white">Rp 935.000 / MT</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400">Harga Beli FOB IUP</span>
+                            <span id="res-fob-mt" class="font-mono text-slate-300">- Rp 680.000 / MT</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400">Total Logistik & Operasional</span>
+                            <span id="res-log-mt" class="font-mono text-slate-300">- Rp 191.870 / MT</span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center pt-2 border-t border-slate-800/80 font-bold">
+                            <span class="text-slate-200">Net Margin Bersih / MT</span>
+                            <span id="res-net-mt" class="font-mono text-sky-400 text-base">Rp 63.130 / MT</span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-400">Total Net Margin (1 Tongkang)</span>
+                            <span id="res-net-total" class="font-mono font-semibold text-sky-300">Rp 473.475.000</span>
+                        </div>
+                    </div>
+
+                    <!-- Highlight Cards: 3 Parties (Funder, Mediator, Trader) -->
+                    <div class="space-y-3 mt-5">
+                        <!-- Box 1: Funder -->
+                        <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">1. Jatah Funder (Pemodal)</span>
+                                <span id="box-funder-pct" class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">50.0%</span>
+                            </div>
+                            <div class="flex flex-wrap items-baseline justify-between gap-2">
+                                <div id="box-funder-mt" class="text-base sm:text-lg font-mono font-extrabold text-white">Rp 31.565 <span class="text-xs font-normal text-slate-400">/MT</span></div>
+                                <div class="text-xs font-mono font-bold text-amber-300">Total: <span id="box-funder-total">Rp 236.737.500</span></div>
+                            </div>
+                            <div class="mt-2 pt-2 border-t border-amber-500/20 flex flex-wrap justify-between gap-2 text-[11px]">
+                                <span class="text-slate-400">Modal Talangan: <strong id="box-funder-cap" class="font-mono text-slate-200">Rp 5.100.000.000</strong></span>
+                                <span class="text-slate-400">ROI / Shipment: <strong id="box-funder-roi" class="font-mono text-amber-400">4.64%</strong></span>
+                            </div>
+                        </div>
+
+                        <!-- Grid 2 Columns for Mediator & Trader -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- Box 2: Partner / Mediator -->
+                            <div class="p-3.5 rounded-xl bg-purple-500/10 border border-purple-500/30">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-purple-400">2. Partner / Med</span>
+                                    <span id="box-mediator-pct" class="text-xs font-mono font-bold text-purple-300">10.0%</span>
+                                </div>
+                                <div id="box-mediator-mt" class="text-base font-mono font-extrabold text-white">Rp 6.313 <span class="text-xs font-normal text-slate-400">/MT</span></div>
+                                <div class="mt-2 pt-2 border-t border-purple-500/20 space-y-1 text-[11px]">
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-400">Total Share:</span>
+                                        <span id="box-mediator-total" class="font-mono font-bold text-purple-300">Rp 47.347.500</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-400">Kargo:</span>
+                                        <span id="box-mediator-cargo" class="font-mono text-slate-300">7.500 MT</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Box 3: Trader (Anda) -->
+                            <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">3. Trader (Anda)</span>
+                                    <span id="box-trader-pct" class="text-xs font-mono font-bold text-emerald-300">40.0%</span>
+                                </div>
+                                <div id="box-trader-mt" class="text-base font-mono font-extrabold text-white">Rp 25.252 <span class="text-xs font-normal text-slate-400">/MT</span></div>
+                                <div class="mt-2 pt-2 border-t border-emerald-500/20 space-y-1 text-[11px]">
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-400">Total Profit:</span>
+                                        <span id="box-trader-total" class="font-mono font-bold text-emerald-300">Rp 189.390.000</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-400">Porsi Bersih:</span>
+                                        <span id="box-trader-share-info" class="font-mono font-bold text-emerald-400">40.0% Net</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Matriks Perbandingan Negosiasi -->
+                <div class="bg-coal-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-white">Matriks Skenario Negosiasi (3 Pihak)</h3>
+                            <p class="text-xs text-slate-400">Simulasi variasi porsi Funder dengan share Partner/Med saat ini (<span id="matrix-med-note" class="text-purple-400 font-semibold">10%</span>)</p>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto -mx-2 px-2">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-800 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                    <th class="py-2.5 px-1.5">F : P : T</th>
+                                    <th class="py-2.5 px-1.5 text-right">Funder/MT</th>
+                                    <th class="py-2.5 px-1.5 text-right">ROI</th>
+                                    <th class="py-2.5 px-1.5 text-right">Partner/MT</th>
+                                    <th class="py-2.5 px-1.5 text-right">Trader/MT</th>
+                                    <th class="py-2.5 px-1.5 text-right">Tot. Trader</th>
+                                </tr>
+                            </thead>
+                            <tbody id="negotiation-matrix-body" class="divide-y divide-slate-800/60 text-[11px] sm:text-xs font-mono">
+                                <!-- Diisi dinamis oleh JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- SECTION BAWAH: DAFTAR PROSES TRANSAKSI TERSIMPAN (EDIT / PRINT PDF / HAPUS) -->
+        <section id="saved-transactions-section" class="no-print mt-8 bg-coal-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center font-bold">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                        </svg>
+                    </span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-white">Daftar Proses Transaksi Tersimpan</h3>
+                        <p class="text-xs text-slate-400">Kelola simulasi shipment yang telah diproses: muat ulang untuk <span class="text-sky-300 font-semibold">Edit Transaksi</span>, cetak PDF, atau hapus.</p>
+                    </div>
+                </div>
+                <span id="saved-tx-count" class="px-3 py-1 text-xs font-bold rounded-full bg-slate-800 text-slate-300 border border-slate-700">0 Transaksi</span>
+            </div>
+
+            <!-- Empty State -->
+            <div id="saved-tx-empty" class="py-8 text-center border border-dashed border-slate-800 rounded-xl bg-coal-950/40">
+                <p class="text-sm font-medium text-slate-300 mb-1">Belum ada transaksi yang diproses</p>
+                <p class="text-xs text-slate-500 mb-3">Klik tombol <strong class="text-amber-400">"Proses Transaksi"</strong> di bagian atas untuk menyimpan hitungan shipment saat ini.</p>
+                <button type="button" onclick="processTransaction()" class="px-4 py-2 text-xs font-bold rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition">
+                    + Proses Transaksi Saat Ini
+                </button>
+            </div>
+
+            <!-- Table List Transaksi -->
+            <div id="saved-tx-table-wrapper" class="hidden overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                            <th class="py-3 px-3">Kode / Waktu</th>
+                            <th class="py-3 px-3">Sumber IUP & GAR</th>
+                            <th class="py-3 px-3 text-right">Tonase</th>
+                            <th class="py-3 px-3 text-right">FOB &rarr; CIF</th>
+                            <th class="py-3 px-3 text-right">Share Funder</th>
+                            <th class="py-3 px-3 text-right">Share Partner</th>
+                            <th class="py-3 px-3 text-right">Profit Trader</th>
+                            <th class="py-3 px-3 text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="saved-tx-tbody" class="divide-y divide-slate-800/70 text-xs">
+                        <!-- Diisi dinamis oleh JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // State Management: menyimpan basis penguncian terakhir untuk masing-masing pihak ('pct' atau 'rp')
+        let funderBasis = 'pct';
+        let mediatorBasis = 'pct';
+
+        // State Transaksi Tersimpan & Mode Edit
+        const STORAGE_KEY = 'coaltrade_saved_transactions_v1';
+        let savedTransactions = [];
+        let editingTransactionId = null;
+
+        // Helper Format Angka Pemisah Ribuan Indonesia (titik)
+        function formatNumberID(num) {
+            if (isNaN(num) || num === null) return '0';
+            const rounded = Math.round(num);
+            const sign = rounded < 0 ? '-' : '';
+            return sign + Math.abs(rounded).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        function parseFormattedNumber(str) {
+            if (!str) return 0;
+            const cleaned = String(str).replace(/[^0-9-]/g, '');
+            const val = parseFloat(cleaned);
+            return isNaN(val) ? 0 : val;
+        }
+
+        function parseDecimalNumber(str) {
+            if (!str) return 0;
+            const cleaned = String(str).replace(',', '.').replace(/[^0-9.-]/g, '');
+            const val = parseFloat(cleaned);
+            return isNaN(val) ? 0 : val;
+        }
+
+        function formatRupiah(num) {
+            if (isNaN(num)) return 'Rp 0';
+            const rounded = Math.round(num);
+            if (rounded < 0) {
+                return '-Rp ' + formatNumberID(Math.abs(rounded));
+            }
+            return 'Rp ' + formatNumberID(rounded);
+        }
+
+        // Pasang event listener auto-format pada seluruh input angka
+        function setupNumericInputs() {
+            const numInputs = document.querySelectorAll('.num-input');
+            numInputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    const rawVal = parseFormattedNumber(this.value);
+                    this.dataset.raw = rawVal;
+                    if (this.value !== '' && this.value !== '-') {
+                        this.value = formatNumberID(rawVal);
+                    }
+                    calculateAll();
+                });
+            });
+
+            const decInputs = document.querySelectorAll('.decimal-input');
+            decInputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    const rawVal = parseDecimalNumber(this.value);
+                    this.dataset.raw = rawVal;
+                    calculateAll();
+                });
+            });
+        }
+
+        // Helper mendapatkan Net Margin per MT saat ini dari harga & biaya
+        function getCurrentNetMarginMT() {
+            const cargoMT = parseFormattedNumber(document.getElementById('cargo-mt').value);
+            const priceFOB = parseFormattedNumber(document.getElementById('price-fob').value);
+            const priceCIF = parseFormattedNumber(document.getElementById('price-cif').value);
+
+            const freightMT = getCostPerMT(
+                parseFormattedNumber(document.getElementById('cost-freight').value),
+                document.getElementById('unit-freight').value,
+                cargoMT,
+                priceCIF
+            );
+            const unitIns = document.getElementById('unit-insurance').value;
+            const rawIns = unitIns === 'pct'
+                ? parseDecimalNumber(document.getElementById('cost-insurance').value)
+                : parseFormattedNumber(document.getElementById('cost-insurance').value);
+            const insMT = getCostPerMT(rawIns, unitIns, cargoMT, priceCIF);
+
+            const survMT = getCostPerMT(
+                parseFormattedNumber(document.getElementById('cost-surveyor').value),
+                document.getElementById('unit-surveyor').value,
+                cargoMT,
+                priceCIF
+            );
+            const opsMT = getCostPerMT(
+                parseFormattedNumber(document.getElementById('cost-ops').value),
+                document.getElementById('unit-ops').value,
+                cargoMT,
+                priceCIF
+            );
+            const taxMT = getCostPerMT(
+                parseFormattedNumber(document.getElementById('cost-tax').value),
+                document.getElementById('unit-tax').value,
+                cargoMT,
+                priceCIF
+            );
+
+            return priceCIF - (priceFOB + freightMT + insMT + survMT + opsMT + taxMT);
+        }
+
+        // Update badge indikator basis penguncian terakhir
+        function updateLockBadges() {
+            const badgeFunder = document.getElementById('badge-lock-funder');
+            const badgeMed = document.getElementById('badge-lock-mediator');
+
+            if (funderBasis === 'pct') {
+                badgeFunder.textContent = 'Basis: %';
+                badgeFunder.className = 'px-2 py-0.5 text-[10px] font-semibold rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
+            } else {
+                badgeFunder.textContent = 'Basis: Rp/MT';
+                badgeFunder.className = 'px-2 py-0.5 text-[10px] font-semibold rounded bg-sky-500/20 text-sky-300 border border-sky-500/40';
+            }
+
+            if (mediatorBasis === 'pct') {
+                badgeMed.textContent = 'Basis: %';
+                badgeMed.className = 'px-2 py-0.5 text-[10px] font-semibold rounded bg-purple-500/15 text-purple-300 border border-purple-500/30';
+            } else {
+                badgeMed.textContent = 'Basis: Rp/MT';
+                badgeMed.className = 'px-2 py-0.5 text-[10px] font-semibold rounded bg-sky-500/20 text-sky-300 border border-sky-500/40';
+            }
+        }
+
+        // SINKRONISASI 2 ARAH: FUNDER
+        function handleFunderPctChange(val) {
+            funderBasis = 'pct';
+            updateLockBadges();
+
+            let pct = parseFloat(val);
+            if (isNaN(pct)) pct = 0;
+            if (pct < 0) pct = 0;
+
+            document.getElementById('funder-pct-input').value = val === '' ? '' : pct;
+            document.getElementById('funder-pct-slider').value = Math.min(100, pct);
+
+            const netMarginMT = getCurrentNetMarginMT();
+            const rpVal = netMarginMT > 0 ? Math.round(netMarginMT * (pct / 100)) : 0;
+            const rpInput = document.getElementById('funder-rp-input');
+            rpInput.value = formatNumberID(rpVal);
+            rpInput.dataset.raw = rpVal;
+
+            calculateAll();
+        }
+
+        function handleFunderRpChange(el) {
+            funderBasis = 'rp';
+            updateLockBadges();
+
+            const rpVal = parseFormattedNumber(el.value);
+            el.dataset.raw = rpVal;
+            if (el.value !== '' && el.value !== '-') {
+                el.value = formatNumberID(rpVal);
+            }
+
+            const netMarginMT = getCurrentNetMarginMT();
+            const pct = netMarginMT > 0 ? (rpVal / netMarginMT) * 100 : 0;
+            const roundedPct = Math.round(pct * 100) / 100;
+
+            document.getElementById('funder-pct-input').value = roundedPct;
+            document.getElementById('funder-pct-slider').value = Math.max(0, Math.min(100, roundedPct));
+
+            calculateAll();
+        }
+
+        function setFunderPct(pct) {
+            handleFunderPctChange(pct);
+        }
+
+        // SINKRONISASI 2 ARAH: PARTNER / MEDIATOR
+        function handleMediatorPctChange(val) {
+            mediatorBasis = 'pct';
+            updateLockBadges();
+
+            let pct = parseFloat(val);
+            if (isNaN(pct)) pct = 0;
+            if (pct < 0) pct = 0;
+
+            document.getElementById('mediator-pct-input').value = val === '' ? '' : pct;
+            document.getElementById('mediator-pct-slider').value = Math.min(50, pct);
+
+            const netMarginMT = getCurrentNetMarginMT();
+            const rpVal = netMarginMT > 0 ? Math.round(netMarginMT * (pct / 100)) : 0;
+            const rpInput = document.getElementById('mediator-rp-input');
+            rpInput.value = formatNumberID(rpVal);
+            rpInput.dataset.raw = rpVal;
+
+            calculateAll();
+        }
+
+        function handleMediatorRpChange(el) {
+            mediatorBasis = 'rp';
+            updateLockBadges();
+
+            const rpVal = parseFormattedNumber(el.value);
+            el.dataset.raw = rpVal;
+            if (el.value !== '' && el.value !== '-') {
+                el.value = formatNumberID(rpVal);
+            }
+
+            const netMarginMT = getCurrentNetMarginMT();
+            const pct = netMarginMT > 0 ? (rpVal / netMarginMT) * 100 : 0;
+            const roundedPct = Math.round(pct * 100) / 100;
+
+            document.getElementById('mediator-pct-input').value = roundedPct;
+            document.getElementById('mediator-pct-slider').value = Math.max(0, Math.min(50, roundedPct));
+
+            calculateAll();
+        }
+
+        function setMediatorPct(pct) {
+            handleMediatorPctChange(pct);
+        }
+
+        // Preset Kapasitas Tongkang
+        function setCargoPreset(tonnage) {
+            const cargoInput = document.getElementById('cargo-mt');
+            cargoInput.value = formatNumberID(tonnage);
+            cargoInput.dataset.raw = tonnage;
+
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                if (btn.textContent.includes(formatNumberID(tonnage))) {
+                    btn.className = 'preset-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 transition';
+                } else {
+                    btn.className = 'preset-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-coal-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition';
+                }
+            });
+
+            calculateAll();
+        }
+
+        // Preset Kualitas GAR
+        function setGarPreset(garVal) {
+            document.getElementById('coal-gar').value = garVal;
+            calculateAll();
+        }
+
+        // Handler perubahan unit asuransi (% vs Rp/MT vs Lump Sum)
+        function handleInsuranceUnitChange() {
+            const unit = document.getElementById('unit-insurance').value;
+            const prefix = document.getElementById('prefix-insurance');
+            const input = document.getElementById('cost-insurance');
+
+            if (unit === 'pct') {
+                prefix.textContent = '%';
+                input.classList.remove('num-input');
+                input.classList.add('decimal-input');
+                input.value = '0.20';
+                input.dataset.raw = '0.2';
+            } else {
+                prefix.textContent = 'Rp';
+                input.classList.remove('decimal-input');
+                input.classList.add('num-input');
+                const defaultVal = unit === 'mt' ? 2000 : 15000000;
+                input.value = formatNumberID(defaultVal);
+                input.dataset.raw = defaultVal;
+            }
+            calculateAll();
+        }
+
+        // Helper menghitung biaya per MT berdasarkan unit pilihan
+        function getCostPerMT(rawVal, unit, cargoMT, priceCIF) {
+            if (cargoMT <= 0) return 0;
+            if (unit === 'mt') return rawVal;
+            if (unit === 'total') return rawVal / cargoMT;
+            if (unit === 'pct') return (rawVal / 100) * priceCIF;
+            return 0;
+        }
+
+        // Fungsi Utama Kalkulasi Real-Time
+        function calculateAll() {
+            // 1. Ambil Identitas Tambang, Kualitas GAR & Input Utama
+            const mineSource = document.getElementById('mine-source').value.trim() || 'Sumber IUP Belum Diisi';
+            const coalGar = document.getElementById('coal-gar').value.trim() || '-';
+            
+            document.getElementById('summary-mine-name').textContent = mineSource;
+            document.getElementById('summary-coal-gar').textContent = `${coalGar} GAR`;
+
+            const cargoMT = parseFormattedNumber(document.getElementById('cargo-mt').value);
+            const priceFOB = parseFormattedNumber(document.getElementById('price-fob').value);
+            const priceCIF = parseFormattedNumber(document.getElementById('price-cif').value);
+
+            const totalFOB = priceFOB * cargoMT;
+            const totalCIF = priceCIF * cargoMT;
+            const grossSpreadMT = priceCIF - priceFOB;
+
+            document.getElementById('sub-total-fob').textContent = `Total Beli FOB: ${formatRupiah(totalFOB)}`;
+            document.getElementById('sub-total-cif').textContent = `Total Kontrak CIF: ${formatRupiah(totalCIF)}`;
+            document.getElementById('gross-spread-display').textContent = `${formatRupiah(grossSpreadMT)} / MT`;
+
+            // 2. Hitung Komponen Biaya Logistik & Operasional
+            const rawFreight = parseFormattedNumber(document.getElementById('cost-freight').value);
+            const unitFreight = document.getElementById('unit-freight').value;
+            const freightMT = getCostPerMT(rawFreight, unitFreight, cargoMT, priceCIF);
+            document.getElementById('eq-freight').textContent = unitFreight === 'mt' 
+                ? `Total: ${formatRupiah(freightMT * cargoMT)}` 
+                : `= ${formatRupiah(freightMT)} / MT`;
+
+            const unitIns = document.getElementById('unit-insurance').value;
+            const rawIns = unitIns === 'pct' 
+                ? parseDecimalNumber(document.getElementById('cost-insurance').value) 
+                : parseFormattedNumber(document.getElementById('cost-insurance').value);
+            const insMT = getCostPerMT(rawIns, unitIns, cargoMT, priceCIF);
+            document.getElementById('eq-insurance').textContent = unitIns === 'mt'
+                ? `Total: ${formatRupiah(insMT * cargoMT)}`
+                : `= ${formatRupiah(insMT)} / MT`;
+
+            const rawSurv = parseFormattedNumber(document.getElementById('cost-surveyor').value);
+            const unitSurv = document.getElementById('unit-surveyor').value;
+            const survMT = getCostPerMT(rawSurv, unitSurv, cargoMT, priceCIF);
+            document.getElementById('eq-surveyor').textContent = unitSurv === 'mt'
+                ? `Total: ${formatRupiah(survMT * cargoMT)}`
+                : `= ${formatRupiah(survMT)} / MT`;
+
+            const rawOps = parseFormattedNumber(document.getElementById('cost-ops').value);
+            const unitOps = document.getElementById('unit-ops').value;
+            const opsMT = getCostPerMT(rawOps, unitOps, cargoMT, priceCIF);
+            document.getElementById('eq-ops').textContent = unitOps === 'mt'
+                ? `Total: ${formatRupiah(opsMT * cargoMT)}`
+                : `= ${formatRupiah(opsMT)} / MT`;
+
+            const rawTax = parseFormattedNumber(document.getElementById('cost-tax').value);
+            const unitTax = document.getElementById('unit-tax').value;
+            const taxMT = getCostPerMT(rawTax, unitTax, cargoMT, priceCIF);
+            document.getElementById('eq-tax').textContent = unitTax === 'mt'
+                ? `Total: ${formatRupiah(taxMT * cargoMT)}`
+                : `= ${formatRupiah(taxMT)} / MT`;
+
+            // Total Logistik & HPP
+            const totalLogMT = freightMT + insMT + survMT + opsMT + taxMT;
+            const totalLogAll = totalLogMT * cargoMT;
+            const totalHPPMT = priceFOB + totalLogMT;
+            const netMarginMT = priceCIF - totalHPPMT;
+            const netMarginTotal = netMarginMT * cargoMT;
+            const netMarginPctCIF = priceCIF > 0 ? (netMarginMT / priceCIF) * 100 : 0;
+
+            document.getElementById('total-logistics-mt').textContent = `${formatRupiah(totalLogMT)} / MT`;
+            document.getElementById('total-hpp-mt').textContent = `${formatRupiah(totalHPPMT)} / MT`;
+            document.getElementById('total-logistics-all').textContent = formatRupiah(totalLogAll);
+
+            // 3. Sinkronisasi & Hitung Pembagian Profit 3 Pihak (Funder, Partner/Mediator & Trader)
+            let funderMT = 0;
+            let funderPct = 0;
+            let mediatorMT = 0;
+            let mediatorPct = 0;
+
+            // Sinkronisasi Funder berdasarkan basis penguncian terakhir
+            if (funderBasis === 'pct') {
+                funderPct = parseFloat(document.getElementById('funder-pct-input').value) || 0;
+                funderMT = netMarginMT > 0 ? (netMarginMT * (funderPct / 100)) : 0;
+                const fRpEl = document.getElementById('funder-rp-input');
+                fRpEl.value = formatNumberID(funderMT);
+                fRpEl.dataset.raw = Math.round(funderMT);
+            } else {
+                funderMT = parseFormattedNumber(document.getElementById('funder-rp-input').value);
+                funderPct = netMarginMT > 0 ? (funderMT / netMarginMT) * 100 : 0;
+                const roundedFPct = Math.round(funderPct * 100) / 100;
+                document.getElementById('funder-pct-input').value = roundedFPct;
+                document.getElementById('funder-pct-slider').value = Math.max(0, Math.min(100, roundedFPct));
+            }
+
+            // Sinkronisasi Partner / Mediator berdasarkan basis penguncian terakhir
+            if (mediatorBasis === 'pct') {
+                mediatorPct = parseFloat(document.getElementById('mediator-pct-input').value) || 0;
+                mediatorMT = netMarginMT > 0 ? (netMarginMT * (mediatorPct / 100)) : 0;
+                const mRpEl = document.getElementById('mediator-rp-input');
+                mRpEl.value = formatNumberID(mediatorMT);
+                mRpEl.dataset.raw = Math.round(mediatorMT);
+            } else {
+                mediatorMT = parseFormattedNumber(document.getElementById('mediator-rp-input').value);
+                mediatorPct = netMarginMT > 0 ? (mediatorMT / netMarginMT) * 100 : 0;
+                const roundedMPct = Math.round(mediatorPct * 100) / 100;
+                document.getElementById('mediator-pct-input').value = roundedMPct;
+                document.getElementById('mediator-pct-slider').value = Math.max(0, Math.min(50, roundedMPct));
+            }
+
+            // Sisa bersih untuk Trader
+            const traderMT = netMarginMT - funderMT - mediatorMT;
+            const traderPct = netMarginMT > 0 ? (100 - funderPct - mediatorPct) : 0;
+
+            const funderTotal = funderMT * cargoMT;
+            const mediatorTotal = mediatorMT * cargoMT;
+            const traderTotal = traderMT * cargoMT;
+
+            // Update inline totals di Section 3
+            document.getElementById('inline-funder-total').textContent = `Total: ${formatRupiah(funderTotal)}`;
+            document.getElementById('inline-mediator-total').textContent = `Total: ${formatRupiah(mediatorTotal)}`;
+            document.getElementById('inline-trader-pct').textContent = `${traderPct.toFixed(1)}%`;
+            document.getElementById('inline-trader-mt').textContent = `${formatRupiah(traderMT)} / MT`;
+            document.getElementById('inline-trader-total').textContent = `Total: ${formatRupiah(traderTotal)}`;
+
+            // Alert jika margin negatif atau porsi Trader minus (>100% terpakai Funder+Partner)
+            const alertNeg = document.getElementById('negative-margin-alert');
+            const alertTitle = document.getElementById('alert-title');
+            const alertDesc = document.getElementById('alert-desc');
+            const badgeStatus = document.getElementById('status-margin-badge');
+
+            if (netMarginMT <= 0) {
+                alertNeg.classList.remove('hidden');
+                alertTitle.textContent = 'Perhatian: Margin Negatif (Rugi)!';
+                alertDesc.textContent = 'Harga jual CIF lebih rendah daripada Total HPP (FOB + Biaya Logistik). Naikkan harga jual atau tekan biaya freight.';
+                badgeStatus.textContent = 'DEFISIT / RUGI';
+                badgeStatus.className = 'px-2.5 py-1 text-xs font-bold rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30 shrink-0';
+            } else if (traderPct < -0.01 || traderMT < -1) {
+                alertNeg.classList.remove('hidden');
+                alertTitle.textContent = 'Perhatian: Porsi Funder + Partner Melebihi 100% Margin!';
+                alertDesc.textContent = 'Jatah Trader (Anda) menjadi minus. Kurangi persentase atau nominal Rp/MT untuk Funder maupun Partner.';
+                badgeStatus.textContent = 'TRADER MINUS';
+                badgeStatus.className = 'px-2.5 py-1 text-xs font-bold rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30 shrink-0';
+            } else {
+                alertNeg.classList.add('hidden');
+                badgeStatus.textContent = 'PROFITABLE';
+                badgeStatus.className = 'px-2.5 py-1 text-xs font-bold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0';
+            }
+
+            // 4. Hitung Kebutuhan Modal & ROI Funder
+            const fundingScope = document.querySelector('input[name="funding-scope"]:checked').value;
+            const funderCapital = fundingScope === 'fob_only' ? totalFOB : (totalFOB + totalLogAll);
+            const funderROI = funderCapital > 0 ? (funderTotal / funderCapital) * 100 : 0;
+
+            // 5. Update UI KPI Cards
+            document.getElementById('kpi-net-margin-mt').textContent = formatRupiah(netMarginMT);
+            document.getElementById('kpi-net-margin-pct').textContent = `${netMarginPctCIF.toFixed(2)}% dari harga jual CIF`;
+
+            document.getElementById('kpi-funder-share-badge').textContent = `${funderPct.toFixed(1)}%`;
+            document.getElementById('kpi-funder-mt').textContent = formatRupiah(funderMT);
+            document.getElementById('kpi-funder-roi').innerHTML = `ROI Modal: <span class="font-semibold text-amber-300">${funderROI.toFixed(2)}%</span>`;
+
+            document.getElementById('kpi-trader-share-badge').textContent = `${traderPct.toFixed(1)}%`;
+            document.getElementById('kpi-trader-mt').textContent = formatRupiah(traderMT);
+            document.getElementById('kpi-trader-total').innerHTML = `Total: <span class="font-semibold text-emerald-300">${formatRupiah(traderTotal)}</span>`;
+
+            document.getElementById('kpi-mediator-share-badge').textContent = `${mediatorPct.toFixed(1)}%`;
+            document.getElementById('kpi-mediator-mt').textContent = formatRupiah(mediatorMT);
+            document.getElementById('kpi-mediator-total').innerHTML = `Total: <span class="font-semibold text-purple-300">${formatRupiah(mediatorTotal)}</span>`;
+
+            // 6. Update Dashboard Detail Panel & 3-Way Bar
+            const safeFunderBar = Math.max(0, Math.min(100, funderPct));
+            const safeMediatorBar = Math.max(0, Math.min(100 - safeFunderBar, mediatorPct));
+            const safeTraderBar = Math.max(0, 100 - safeFunderBar - safeMediatorBar);
+
+            document.getElementById('bar-funder-pct').textContent = `${funderPct.toFixed(1)}%`;
+            document.getElementById('bar-mediator-pct').textContent = `${mediatorPct.toFixed(1)}%`;
+            document.getElementById('bar-trader-pct').textContent = `${traderPct.toFixed(1)}%`;
+            document.getElementById('bar-funder-fill').style.width = `${safeFunderBar}%`;
+            document.getElementById('bar-mediator-fill').style.width = `${safeMediatorBar}%`;
+            document.getElementById('bar-trader-fill').style.width = `${safeTraderBar}%`;
+
+            document.getElementById('res-cif-mt').textContent = `${formatRupiah(priceCIF)} / MT`;
+            document.getElementById('res-fob-mt').textContent = `- ${formatRupiah(priceFOB)} / MT`;
+            document.getElementById('res-log-mt').textContent = `- ${formatRupiah(totalLogMT)} / MT`;
+            document.getElementById('res-net-mt').textContent = `${formatRupiah(netMarginMT)} / MT`;
+            document.getElementById('res-net-total').textContent = formatRupiah(netMarginTotal);
+
+            // Box 1: Funder
+            document.getElementById('box-funder-pct').textContent = `${funderPct.toFixed(1)}%`;
+            document.getElementById('box-funder-mt').innerHTML = `${formatRupiah(funderMT)} <span class="text-xs font-normal text-slate-400">/MT</span>`;
+            document.getElementById('box-funder-total').textContent = formatRupiah(funderTotal);
+            document.getElementById('box-funder-cap').textContent = formatRupiah(funderCapital);
+            document.getElementById('box-funder-roi').textContent = `${funderROI.toFixed(2)}%`;
+
+            // Box 2: Partner / Mediator
+            document.getElementById('box-mediator-pct').textContent = `${mediatorPct.toFixed(1)}%`;
+            document.getElementById('box-mediator-mt').innerHTML = `${formatRupiah(mediatorMT)} <span class="text-xs font-normal text-slate-400">/MT</span>`;
+            document.getElementById('box-mediator-total').textContent = formatRupiah(mediatorTotal);
+            document.getElementById('box-mediator-cargo').textContent = `${formatNumberID(cargoMT)} MT`;
+
+            // Box 3: Trader
+            document.getElementById('box-trader-pct').textContent = `${traderPct.toFixed(1)}%`;
+            document.getElementById('box-trader-mt').innerHTML = `${formatRupiah(traderMT)} <span class="text-xs font-normal text-slate-400">/MT</span>`;
+            document.getElementById('box-trader-total').textContent = formatRupiah(traderTotal);
+            document.getElementById('box-trader-share-info').textContent = `${traderPct.toFixed(1)}% Net`;
+
+            // 7. Render Tabel Matriks Negosiasi
+            renderNegotiationMatrix(netMarginMT, cargoMT, funderCapital, funderPct, mediatorPct);
+        }
+
+        // Render Matriks Skenario Negosiasi 3 Pihak
+        function renderNegotiationMatrix(netMarginMT, cargoMT, funderCapital, activeFunderPct, activeMediatorPct) {
+            const funderScenarios = [65, 60, 50, 45, 40];
+            const tbody = document.getElementById('negotiation-matrix-body');
+            const medNote = document.getElementById('matrix-med-note');
+            
+            const clampedMedPct = Math.max(0, Math.min(50, activeMediatorPct));
+            medNote.textContent = `${clampedMedPct.toFixed(1).replace('.0', '')}%`;
+            tbody.innerHTML = '';
+
+            funderScenarios.forEach(fPct => {
+                const mPct = clampedMedPct;
+                const tPct = Math.max(0, 100 - fPct - mPct);
+                
+                const fMT = netMarginMT * (fPct / 100);
+                const mMT = netMarginMT * (mPct / 100);
+                const tMT = netMarginMT * (tPct / 100);
+
+                const fTot = fMT * cargoMT;
+                const tTot = tMT * cargoMT;
+                const roi = funderCapital > 0 ? (fTot / funderCapital) * 100 : 0;
+
+                const isSelected = Math.abs(activeFunderPct - fPct) < 0.5;
+                const rowClass = isSelected 
+                    ? 'bg-amber-500/15 text-white font-bold cursor-pointer' 
+                    : 'hover:bg-slate-800/60 text-slate-300 cursor-pointer transition';
+
+                const tr = document.createElement('tr');
+                tr.className = rowClass;
+                tr.onclick = () => {
+                    handleFunderPctChange(fPct);
+                };
+                tr.innerHTML = `
+                    <td class="py-2.5 px-1.5 whitespace-nowrap">
+                        <span class="text-amber-400">${fPct}</span>:<span class="text-purple-400">${mPct.toFixed(0)}</span>:<span class="text-emerald-400">${tPct.toFixed(0)}</span>
+                    </td>
+                    <td class="py-2.5 px-1.5 text-right text-amber-300">${formatRupiah(fMT)}</td>
+                    <td class="py-2.5 px-1.5 text-right text-slate-300">${roi.toFixed(2)}%</td>
+                    <td class="py-2.5 px-1.5 text-right text-purple-300">${formatRupiah(mMT)}</td>
+                    <td class="py-2.5 px-1.5 text-right text-emerald-400">${formatRupiah(tMT)}</td>
+                    <td class="py-2.5 px-1.5 text-right text-emerald-300">${formatRupiah(tTot)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Isi Contoh Data Simulasi Realistis
+        function loadSampleData() {
+            document.getElementById('mine-source').value = 'PT Tambang Kaltim (Jetty Mahakam)';
+            document.getElementById('coal-gar').value = '4200';
+            setCargoPreset(7500);
+            
+            document.getElementById('price-fob').value = formatNumberID(680000);
+            document.getElementById('price-cif').value = formatNumberID(935000);
+
+            document.getElementById('unit-freight').value = 'mt';
+            document.getElementById('cost-freight').value = formatNumberID(155000);
+
+            document.getElementById('unit-insurance').value = 'pct';
+            handleInsuranceUnitChange();
+            document.getElementById('cost-insurance').value = '0.20';
+
+            document.getElementById('unit-surveyor').value = 'mt';
+            document.getElementById('cost-surveyor').value = formatNumberID(6000);
+
+            document.getElementById('unit-ops').value = 'mt';
+            document.getElementById('cost-ops').value = formatNumberID(15000);
+
+            document.getElementById('unit-tax').value = 'mt';
+            document.getElementById('cost-tax').value = formatNumberID(14000);
+
+            document.querySelector('input[name="funding-scope"][value="fob_only"]').checked = true;
+            setFunderPct(50);
+            setMediatorPct(10);
+
+            showToast('Data simulasi 4200 GAR (300ft / 7.500 MT) dimuat!');
+        }
+
+        // Reset Semua Input ke Nol
+        function resetForm() {
+            cancelEditTransaction(true);
+            document.getElementById('mine-source').value = '';
+            document.getElementById('coal-gar').value = '';
+            document.getElementById('cargo-mt').value = '0';
+            document.getElementById('price-fob').value = '0';
+            document.getElementById('price-cif').value = '0';
+            document.getElementById('cost-freight').value = '0';
+            document.getElementById('cost-insurance').value = '0';
+            document.getElementById('cost-surveyor').value = '0';
+            document.getElementById('cost-ops').value = '0';
+            document.getElementById('cost-tax').value = '0';
+            setFunderPct(50);
+            setMediatorPct(0);
+            showToast('Semua kolom input telah di-reset.');
+        }
+
+        // Refresh & Hitung Ulang seluruh kalkulasi tanpa menghapus input
+        function refreshCalculator() {
+            calculateAll();
+            renderSavedTransactions();
+            showToast('Kalkulasi & tampilan berhasil di-refresh!');
+        }
+
+        // Fitur Print / Cetak PDF
+        function printPDF() {
+            calculateAll();
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('id-ID', {
+                day: '2-digit', month: 'long', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+            document.getElementById('print-timestamp').textContent = `Dicetak: ${dateStr} WITA`;
+            const printTag = document.getElementById('print-editing-tag');
+            if (editingTransactionId) {
+                const tx = savedTransactions.find(t => t.id === editingTransactionId);
+                printTag.textContent = tx ? `[Ref: ${tx.code}]` : '';
+            } else {
+                printTag.textContent = '';
+            }
+            window.print();
+        }
+
+        // Muat riwayat transaksi dari localStorage
+        function loadSavedTransactionsFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                savedTransactions = raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                savedTransactions = [];
+            }
+            renderSavedTransactions();
+        }
+
+        function saveTransactionsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(savedTransactions));
+            } catch (e) {
+                showToast('Gagal menyimpan ke penyimpanan browser.');
+            }
+        }
+
+        // Ambil snapshot lengkap state form saat ini
+        function captureCurrentFormState() {
+            const mineSource = document.getElementById('mine-source').value.trim() || 'Sumber IUP Tanpa Nama';
+            const coalGar = document.getElementById('coal-gar').value.trim() || '-';
+            const cargoMT = parseFormattedNumber(document.getElementById('cargo-mt').value);
+            const priceFOB = parseFormattedNumber(document.getElementById('price-fob').value);
+            const priceCIF = parseFormattedNumber(document.getElementById('price-cif').value);
+
+            const costFreight = parseFormattedNumber(document.getElementById('cost-freight').value);
+            const unitFreight = document.getElementById('unit-freight').value;
+
+            const unitInsurance = document.getElementById('unit-insurance').value;
+            const costInsurance = unitInsurance === 'pct'
+                ? parseDecimalNumber(document.getElementById('cost-insurance').value)
+                : parseFormattedNumber(document.getElementById('cost-insurance').value);
+
+            const costSurveyor = parseFormattedNumber(document.getElementById('cost-surveyor').value);
+            const unitSurveyor = document.getElementById('unit-surveyor').value;
+
+            const costOps = parseFormattedNumber(document.getElementById('cost-ops').value);
+            const unitOps = document.getElementById('unit-ops').value;
+
+            const costTax = parseFormattedNumber(document.getElementById('cost-tax').value);
+            const unitTax = document.getElementById('unit-tax').value;
+
+            const funderPct = parseFloat(document.getElementById('funder-pct-input').value) || 0;
+            const funderRp = parseFormattedNumber(document.getElementById('funder-rp-input').value);
+            const mediatorPct = parseFloat(document.getElementById('mediator-pct-input').value) || 0;
+            const mediatorRp = parseFormattedNumber(document.getElementById('mediator-rp-input').value);
+            const fundingScope = document.querySelector('input[name="funding-scope"]:checked').value;
+
+            const netMarginMT = getCurrentNetMarginMT();
+            const traderMT = netMarginMT - funderRp - mediatorRp;
+            const traderTotal = traderMT * cargoMT;
+
+            return {
+                mineSource,
+                coalGar,
+                cargoMT,
+                priceFOB,
+                priceCIF,
+                costFreight,
+                unitFreight,
+                costInsurance,
+                unitInsurance,
+                costSurveyor,
+                unitSurveyor,
+                costOps,
+                unitOps,
+                costTax,
+                unitTax,
+                funderBasis,
+                funderPct,
+                funderRp,
+                mediatorBasis,
+                mediatorPct,
+                mediatorRp,
+                fundingScope,
+                summary: {
+                    netMarginMT,
+                    funderMT: funderRp,
+                    funderPct,
+                    mediatorMT: mediatorRp,
+                    mediatorPct,
+                    traderMT,
+                    traderTotal
+                }
+            };
+        }
+
+        // Proses Transaksi Baru atau Simpan Hasil Edit
+        function processTransaction() {
+            calculateAll();
+            const state = captureCurrentFormState();
+
+            if (state.cargoMT <= 0) {
+                showToast('Masukkan kapasitas kargo tongkang (MT) terlebih dahulu.');
+                return;
+            }
+
+            const now = new Date();
+            const timestamp = now.toLocaleDateString('id-ID', {
+                day: '2-digit', month: 'short', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+
+            if (editingTransactionId) {
+                const idx = savedTransactions.findIndex(t => t.id === editingTransactionId);
+                if (idx !== -1) {
+                    savedTransactions[idx] = {
+                        ...savedTransactions[idx],
+                        ...state,
+                        updatedAt: timestamp
+                    };
+                    saveTransactionsToStorage();
+                    renderSavedTransactions();
+                    showToast(`Perubahan transaksi ${savedTransactions[idx].code} berhasil disimpan!`);
+                    cancelEditTransaction(true);
+                    return;
+                }
+            }
+
+            const code = 'TRX-' + String(now.getTime()).slice(-5);
+            const newTx = {
+                id: 'tx_' + now.getTime(),
+                code,
+                createdAt: timestamp,
+                updatedAt: timestamp,
+                ...state
+            };
+
+            savedTransactions.unshift(newTx);
+            saveTransactionsToStorage();
+            renderSavedTransactions();
+            showToast(`Transaksi ${code} (${state.mineSource}) berhasil diproses!`);
+
+            const section = document.getElementById('saved-transactions-section');
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        // Muat Transaksi Tersimpan ke Form untuk Diedit
+        function editTransaction(id) {
+            const tx = savedTransactions.find(t => t.id === id);
+            if (!tx) return;
+
+            editingTransactionId = tx.id;
+
+            document.getElementById('mine-source').value = tx.mineSource;
+            document.getElementById('coal-gar').value = tx.coalGar;
+            setCargoPreset(tx.cargoMT);
+
+            document.getElementById('price-fob').value = formatNumberID(tx.priceFOB);
+            document.getElementById('price-cif').value = formatNumberID(tx.priceCIF);
+
+            document.getElementById('unit-freight').value = tx.unitFreight;
+            document.getElementById('cost-freight').value = formatNumberID(tx.costFreight);
+
+            document.getElementById('unit-insurance').value = tx.unitInsurance;
+            handleInsuranceUnitChange();
+            document.getElementById('cost-insurance').value = tx.unitInsurance === 'pct'
+                ? tx.costInsurance
+                : formatNumberID(tx.costInsurance);
+
+            document.getElementById('unit-surveyor').value = tx.unitSurveyor;
+            document.getElementById('cost-surveyor').value = formatNumberID(tx.costSurveyor);
+
+            document.getElementById('unit-ops').value = tx.unitOps;
+            document.getElementById('cost-ops').value = formatNumberID(tx.costOps);
+
+            document.getElementById('unit-tax').value = tx.unitTax;
+            document.getElementById('cost-tax').value = formatNumberID(tx.costTax);
+
+            const scopeRadio = document.querySelector(`input[name="funding-scope"][value="${tx.fundingScope || 'fob_only'}"]`);
+            if (scopeRadio) scopeRadio.checked = true;
+
+            if (tx.funderBasis === 'rp') {
+                const fRpInput = document.getElementById('funder-rp-input');
+                fRpInput.value = formatNumberID(tx.funderRp);
+                handleFunderRpChange(fRpInput);
+            } else {
+                handleFunderPctChange(tx.funderPct);
+            }
+
+            if (tx.mediatorBasis === 'rp') {
+                const mRpInput = document.getElementById('mediator-rp-input');
+                mRpInput.value = formatNumberID(tx.mediatorRp);
+                handleMediatorRpChange(mRpInput);
+            } else {
+                handleMediatorPctChange(tx.mediatorPct);
+            }
+
+            // Update UI Mode Edit
+            document.getElementById('editing-mode-pill').classList.remove('hidden');
+            document.getElementById('editing-banner').classList.remove('hidden');
+            document.getElementById('editing-tx-title').textContent = `${tx.code} — ${tx.mineSource} (${tx.coalGar} GAR)`;
+            document.getElementById('btn-process-tx-label').textContent = 'Simpan Perubahan';
+
+            renderSavedTransactions();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`Memuat ${tx.code} ke mode edit.`);
+        }
+
+        // Batalkan Mode Edit
+        function cancelEditTransaction(silent = false) {
+            editingTransactionId = null;
+            document.getElementById('editing-mode-pill').classList.add('hidden');
+            document.getElementById('editing-banner').classList.add('hidden');
+            document.getElementById('btn-process-tx-label').textContent = 'Proses Transaksi';
+            renderSavedTransactions();
+            if (!silent) {
+                showToast('Mode edit dibatalkan.');
+            }
+        }
+
+        // Hapus Transaksi Tersimpan (Tanpa confirm() bawaan browser)
+        let pendingDeleteId = null;
+        function deleteTransaction(id) {
+            if (pendingDeleteId !== id) {
+                pendingDeleteId = id;
+                renderSavedTransactions();
+                showToast('Klik Hapus sekali lagi untuk mengonfirmasi penghapusan.');
+                setTimeout(() => {
+                    if (pendingDeleteId === id) {
+                        pendingDeleteId = null;
+                        renderSavedTransactions();
+                    }
+                }, 4000);
+                return;
+            }
+
+            pendingDeleteId = null;
+            if (editingTransactionId === id) {
+                cancelEditTransaction(true);
+            }
+            savedTransactions = savedTransactions.filter(t => t.id !== id);
+            saveTransactionsToStorage();
+            renderSavedTransactions();
+            showToast('Transaksi berhasil dihapus dari daftar.');
+        }
+
+        // Render Daftar Transaksi Tersimpan
+        function renderSavedTransactions() {
+            const countBadge = document.getElementById('saved-tx-count');
+            const emptyState = document.getElementById('saved-tx-empty');
+            const tableWrapper = document.getElementById('saved-tx-table-wrapper');
+            const tbody = document.getElementById('saved-tx-tbody');
+
+            countBadge.textContent = `${savedTransactions.length} Transaksi`;
+
+            if (savedTransactions.length === 0) {
+                emptyState.classList.remove('hidden');
+                tableWrapper.classList.add('hidden');
+                tbody.innerHTML = '';
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            tableWrapper.classList.remove('hidden');
+            tbody.innerHTML = '';
+
+            savedTransactions.forEach(tx => {
+                const isEditing = tx.id === editingTransactionId;
+                const isConfirmDelete = tx.id === pendingDeleteId;
+
+                const tr = document.createElement('tr');
+                tr.className = isEditing
+                    ? 'bg-sky-950/35 border-l-2 border-l-sky-400'
+                    : 'hover:bg-slate-800/50 transition';
+
+                tr.innerHTML = `
+                    <td class="py-3 px-3 whitespace-nowrap">
+                        <div class="font-mono font-bold text-amber-400">${tx.code}</div>
+                        <div class="text-[11px] text-slate-400">${tx.updatedAt}</div>
+                    </td>
+                    <td class="py-3 px-3">
+                        <div class="font-semibold text-white">${tx.mineSource}</div>
+                        <span class="inline-block mt-0.5 px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">${tx.coalGar} GAR</span>
+                    </td>
+                    <td class="py-3 px-3 text-right font-mono font-semibold text-slate-200 whitespace-nowrap">
+                        ${formatNumberID(tx.cargoMT)} MT
+                    </td>
+                    <td class="py-3 px-3 text-right font-mono whitespace-nowrap">
+                        <div class="text-slate-300">${formatRupiah(tx.priceFOB)}</div>
+                        <div class="text-emerald-400 text-[11px]">&rarr; ${formatRupiah(tx.priceCIF)}</div>
+                    </td>
+                    <td class="py-3 px-3 text-right font-mono whitespace-nowrap">
+                        <div class="text-amber-300 font-bold">${formatRupiah(tx.summary.funderMT)}/MT</div>
+                        <div class="text-[11px] text-slate-400">(${Number(tx.summary.funderPct).toFixed(1)}%)</div>
+                    </td>
+                    <td class="py-3 px-3 text-right font-mono whitespace-nowrap">
+                        <div class="text-purple-300 font-bold">${formatRupiah(tx.summary.mediatorMT)}/MT</div>
+                        <div class="text-[11px] text-slate-400">(${Number(tx.summary.mediatorPct).toFixed(1)}%)</div>
+                    </td>
+                    <td class="py-3 px-3 text-right font-mono whitespace-nowrap">
+                        <div class="text-emerald-300 font-bold">${formatRupiah(tx.summary.traderTotal)}</div>
+                        <div class="text-[11px] text-slate-400">${formatRupiah(tx.summary.traderMT)}/MT</div>
+                    </td>
+                    <td class="py-3 px-3 text-center whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1.5">
+                            <button type="button" onclick="editTransaction('${tx.id}')" class="px-2.5 py-1.5 text-[11px] font-semibold rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 transition" title="Muat dan edit transaksi ini">
+                                Edit
+                            </button>
+                            <button type="button" onclick="deleteTransaction('${tx.id}')" class="px-2.5 py-1.5 text-[11px] font-semibold rounded-lg ${isConfirmDelete ? 'bg-rose-600 text-white border border-rose-400' : 'bg-rose-950/50 hover:bg-rose-900/60 text-rose-300 border border-rose-800/60'} transition" title="Hapus transaksi">
+                                ${isConfirmDelete ? 'Yakin Hapus?' : 'Hapus'}
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Salin Ringkasan Rapi ke Clipboard untuk WhatsApp
+        function copyToWhatsApp() {
+            const mineSource = document.getElementById('mine-source').value.trim() || '-';
+            const coalGar = document.getElementById('coal-gar').value.trim() || '-';
+            const cargo = document.getElementById('cargo-mt').value;
+            const fob = document.getElementById('res-fob-mt').textContent;
+            const cif = document.getElementById('res-cif-mt').textContent;
+            const log = document.getElementById('total-logistics-mt').textContent;
+            const hpp = document.getElementById('total-hpp-mt').textContent;
+            const netMT = document.getElementById('res-net-mt').textContent;
+            const netTot = document.getElementById('res-net-total').textContent;
+
+            const fPct = document.getElementById('box-funder-pct').textContent;
+            const fMT = document.getElementById('kpi-funder-mt').textContent;
+            const fTot = document.getElementById('box-funder-total').textContent;
+            const fCap = document.getElementById('box-funder-cap').textContent;
+            const fRoi = document.getElementById('box-funder-roi').textContent;
+
+            const mPct = document.getElementById('box-mediator-pct').textContent;
+            const mMT = document.getElementById('kpi-mediator-mt').textContent;
+            const mTot = document.getElementById('box-mediator-total').textContent;
+
+            const tPct = document.getElementById('box-trader-pct').textContent;
+            const tMT = document.getElementById('kpi-trader-mt').textContent;
+            const tTot = document.getElementById('box-trader-total').textContent;
+
+            const summaryText = 
+`*SIMULASI TRADING BATUBARA (FOB -> CIF)*
+• Sumber Tambang / IUP: *${mineSource}*
+• Kualitas: *${coalGar} GAR kcal/kg*
+• Kargo Tongkang: *${cargo} MT*
+• Harga Beli IUP (FOB): ${fob}
+• Harga Jual Buyer (CIF): ${cif}
+• Total Biaya Logistik & Ops: ${log}
+• Total HPP CIF: ${hpp}
+----------------------------------
+*NET MARGIN BERSIH:*
+• Margin / MT: *${netMT}*
+• Total Net Margin: *${netTot}*
+----------------------------------
+*SKEMA PROFIT SHARING (${fPct} : ${mPct} : ${tPct}):*
+1. *FUNDER (${fPct})*
+   - Modal Talangan: ${fCap}
+   - Profit / MT: *${fMT} / MT*
+   - Total Profit: *${fTot}*
+   - Estimasi ROI: *${fRoi}*
+
+2. *PARTNER / MEDIATOR (${mPct})*
+   - Share / MT: *${mMT} / MT*
+   - Total Share: *${mTot}*
+
+3. *TRADER (${tPct})*
+   - Profit / MT: *${tMT} / MT*
+   - Total Profit: *${tTot}*`;
+
+            const textArea = document.createElement('textarea');
+            textArea.value = summaryText;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Ringkasan WhatsApp berhasil disalin! Siap paste.');
+            } catch (err) {
+                showToast('Gagal menyalin teks.');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // Custom Toast Notification
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        // Inisialisasi saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            setupNumericInputs();
+            calculateAll();
+            loadSavedTransactionsFromStorage();
+        });
+    </script>
+</body>
+</html>
